@@ -1,27 +1,57 @@
 import type { ComponentPropsWithoutRef } from "react";
+import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../../utils/cn";
 
-export type DividerSpacing = "none" | "sm" | "md";
+const dividerVariants = cva("border-0 border-gray-200 dark:border-gray-700", {
+  variants: {
+    orientation: {
+      horizontal: "w-full border-t",
+      vertical: "h-full w-0 shrink-0 border-l",
+    },
+    spacing: {
+      none: "",
+      sm: "",
+      md: "",
+    },
+  },
+  compoundVariants: [
+    { orientation: "horizontal", spacing: "sm", className: "my-3" },
+    { orientation: "horizontal", spacing: "md", className: "my-4" },
+    { orientation: "vertical", spacing: "sm", className: "mx-3" },
+    { orientation: "vertical", spacing: "md", className: "mx-4" },
+  ],
+  defaultVariants: {
+    orientation: "horizontal",
+    spacing: "none",
+  },
+});
 
-export interface DividerProps extends Omit<ComponentPropsWithoutRef<"hr">, "color"> {
-  spacing?: DividerSpacing;
-}
+export type DividerOrientation = NonNullable<VariantProps<typeof dividerVariants>["orientation"]>;
+export type DividerSpacing = NonNullable<VariantProps<typeof dividerVariants>["spacing"]>;
 
-const spacingClasses: Record<DividerSpacing, string> = {
-  none: "",
-  sm: "my-3",
-  md: "my-4",
-};
+export interface DividerProps
+  extends Omit<ComponentPropsWithoutRef<"hr">, "color">, VariantProps<typeof dividerVariants> {}
 
-export function Divider({ spacing = "none", className, ...props }: DividerProps) {
+export function Divider({
+  orientation = "horizontal",
+  spacing = "none",
+  className,
+  ...props
+}: DividerProps) {
+  const normalizedOrientation = orientation ?? "horizontal";
+  const normalizedSpacing = spacing ?? "none";
+
   return (
     <hr
       {...props}
+      role="separator"
+      aria-orientation={normalizedOrientation}
       className={cn(
-        "w-full border-0 border-t",
-        "border-gray-200 dark:border-gray-700",
-        spacingClasses[spacing],
+        dividerVariants({
+          orientation: normalizedOrientation,
+          spacing: normalizedSpacing,
+        }),
         className,
       )}
     />
