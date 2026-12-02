@@ -12,6 +12,9 @@ const meta: Meta<typeof Badge> = {
         "active",
         "profit",
         "loss",
+        "critical",
+        "success",
+        "default",
         "neutral",
         "warning",
         "tba",
@@ -30,6 +33,9 @@ type Story = StoryObj<typeof Badge>;
 export const Active: Story = { args: { variant: "active", children: "Active" } };
 export const Profit: Story = { args: { variant: "profit", children: "+12.4%" } };
 export const Loss: Story = { args: { variant: "loss", children: "−3.1%" } };
+export const Critical: Story = { args: { variant: "critical", children: "Critical" } };
+export const Success: Story = { args: { variant: "success", children: "Success" } };
+export const Default: Story = { args: { variant: "default", children: "Info" } };
 export const Neutral: Story = { args: { variant: "neutral", children: "Stopped" } };
 export const Warning: Story = { args: { variant: "warning", children: "Paused" } };
 export const Tba: Story = { args: { variant: "tba", children: "TBA" } };
@@ -43,6 +49,9 @@ export const AllVariants: Story = {
       <Badge variant="active">Active</Badge>
       <Badge variant="profit">+12.4%</Badge>
       <Badge variant="loss">−3.1%</Badge>
+      <Badge variant="critical">Critical</Badge>
+      <Badge variant="success">Success</Badge>
+      <Badge variant="default">Info</Badge>
       <Badge variant="neutral">Stopped</Badge>
       <Badge variant="warning">Paused</Badge>
       <Badge variant="tba">TBA</Badge>

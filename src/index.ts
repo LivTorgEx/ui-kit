@@ -22,6 +22,7 @@ export * from "./components/AutocompleteMultiselect/AutocompleteMultiselect";
 export * from "./components/Autocomplete/Autocomplete";
 export * from "./components/Drawer/Drawer";
 export * from "./components/Alert/Alert";
+export * from "./components/NotificationItem/NotificationItem";
 export * from "./components/StatTile/StatTile";
 export * from "./components/ProgressBar/ProgressBar";
 export * from "./components/Divider/Divider";
