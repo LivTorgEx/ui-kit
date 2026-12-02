@@ -1,8 +1,9 @@
 "use client";
 
-import { type ComponentPropsWithoutRef } from "react";
+import { useContext, type ComponentPropsWithoutRef } from "react";
 import { cn } from "../../utils/cn";
 import { TableDensityContext } from "./TableDensityContext";
+import { TableStickyHeadersContext } from "./TableStickyHeadersContext";
 import {
   tableContainerVariants,
   tableVariants,
@@ -23,9 +24,11 @@ export function Table({
   layout = "auto",
   ...props
 }: TableProps) {
+  const stickyHeaders = useContext(TableStickyHeadersContext);
+
   return (
     <TableDensityContext.Provider value={density}>
-      <div className={cn(tableContainerVariants({ density }), containerClassName)}>
+      <div className={cn(tableContainerVariants({ density, stickyHeaders }), containerClassName)}>
         <table {...props} className={cn(tableVariants({ density, layout }), className)} />
       </div>
     </TableDensityContext.Provider>

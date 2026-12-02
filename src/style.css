@@ -28,3 +28,50 @@ body {
   color: var(--foreground);
   font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
+
+@keyframes ltx-dropdown-menu-enter-from-bottom {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ltx-dropdown-menu-enter-from-top {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ltx-dropdown-menu-exit {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+.ltx-dropdown-menu-content[data-state="open"] {
+  animation: ltx-dropdown-menu-enter-from-bottom 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ltx-dropdown-menu-content[data-side="top"][data-state="open"] {
+  animation-name: ltx-dropdown-menu-enter-from-top;
+}
+
+.ltx-dropdown-menu-content[data-state="closed"] {
+  animation: ltx-dropdown-menu-exit 100ms ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ltx-dropdown-menu-content[data-state] {
+    animation: none;
+  }
+}

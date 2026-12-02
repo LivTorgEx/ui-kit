@@ -1,14 +1,19 @@
 import { cva, type VariantProps } from "class-variance-authority";
 
-export const tableContainerVariants = cva("overflow-x-auto", {
+export const tableContainerVariants = cva("", {
   variants: {
     density: {
       default: "",
       compact: "border-y border-gray-300 dark:border-gray-700",
     },
+    stickyHeaders: {
+      false: "overflow-x-auto",
+      true: "overflow-visible",
+    },
   },
   defaultVariants: {
     density: "default",
+    stickyHeaders: false,
   },
 });
 
@@ -29,11 +34,11 @@ export const tableVariants = cva("w-full", {
   },
 });
 
-export const tableHeadVariants = cva("border-b", {
+export const tableHeadVariants = cva("", {
   variants: {
     density: {
-      default: "border-gray-800",
-      compact: "border-gray-300 dark:border-gray-700",
+      default: "[&_th]:border-b [&_th]:border-gray-200 dark:[&_th]:border-gray-700",
+      compact: "[&_th]:border-b [&_th]:border-gray-300 dark:[&_th]:border-gray-700",
     },
   },
   defaultVariants: {
@@ -81,6 +86,7 @@ const tableCellBaseVariants = {
     start: "pl-5 pr-3",
     end: "pl-3 pr-5",
     flush: "px-0",
+    "flush-end": "pl-3 pr-0",
   },
 };
 
@@ -97,6 +103,10 @@ export const tableHeaderCellVariants = cva("", {
       default: "py-3 text-xs font-medium uppercase tracking-[0.1em] text-gray-600",
       compact:
         "py-3 text-xs font-normal normal-case tracking-normal text-gray-500 dark:text-gray-400",
+    },
+    stickyHeaders: {
+      false: "",
+      true: "sticky top-0 z-10 whitespace-nowrap bg-white py-1 normal-case dark:bg-gray-950",
     },
     ...tableCellBaseVariants,
   },

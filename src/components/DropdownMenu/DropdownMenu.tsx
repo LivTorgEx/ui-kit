@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type ReactElement, type ReactNode } from "react";
+import { cva } from "class-variance-authority";
+import { Check } from "lucide-react";
 import { cn } from "../../utils/cn";
 import { Popover, PopoverContent, PopoverTrigger } from "../Popover/Popover";
 
@@ -18,19 +20,54 @@ export type DropdownMenuProps<Value extends string> = {
   renderTrigger: (state: { open: boolean }) => ReactElement;
   align?: "start" | "center" | "end";
   size?: "default" | "compact";
+  itemAppearance?: "buttons" | "list";
   menuLabel?: string;
   contentClassName?: string;
 };
 
-const contentSizeClasses = {
-  default: "w-56 rounded-xl",
-  compact: "w-48 rounded-lg",
-} as const;
+const menuContentVariants = cva(
+  "ltx-dropdown-menu-content max-w-[calc(100vw-1rem)] overflow-hidden border-gray-700 bg-gray-950 p-0 text-gray-100 shadow-2xl ring-1 ring-white/5",
+  {
+    variants: {
+      size: {
+        default: "w-56 rounded-none",
+        compact: "w-48 rounded-none",
+      },
+    },
+    defaultVariants: {
+      size: "default",
+    },
+  },
+);
 
-const optionSizeClasses = {
-  default: "gap-2 px-3 py-2 text-sm",
-  compact: "gap-2 px-3 py-2 text-xs",
-} as const;
+const menuListVariants = cva("flex flex-col", {
+  variants: {
+    itemAppearance: {
+      buttons: "gap-0.5",
+      list: "gap-0",
+    },
+  },
+});
+
+const menuOptionVariants = cva(
+  "group flex w-full cursor-pointer items-center justify-between gap-3 text-left outline-none transition-colors duration-100 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-emerald-400/60",
+  {
+    variants: {
+      size: {
+        default: "min-h-10 px-2.5 py-2 text-sm",
+        compact: "min-h-9 px-2 py-1 text-xs",
+      },
+      itemAppearance: {
+        buttons: "rounded-sm",
+        list: "rounded-none",
+      },
+      selected: {
+        true: "bg-emerald-500/10 text-white",
+        false: "text-gray-300 hover:bg-gray-800/70 hover:text-white focus-visible:bg-gray-800/70",
+      },
+    },
+  },
+);
 
 export function DropdownMenu<Value extends string>({
   value,
@@ -39,6 +76,7 @@ export function DropdownMenu<Value extends string>({
   renderTrigger,
   align = "start",
   size = "default",
+  itemAppearance = "list",
   menuLabel,
   contentClassName,
 }: DropdownMenuProps<Value>) {
@@ -49,13 +87,10 @@ export function DropdownMenu<Value extends string>({
       <PopoverTrigger asChild>{renderTrigger({ open })}</PopoverTrigger>
       <PopoverContent
         align={align}
-        className={cn(
-          "max-w-[calc(100vw-1rem)] border-gray-200 bg-white p-1 text-gray-900 shadow-xl dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100",
-          contentSizeClasses[size],
-          contentClassName,
-        )}
+        sideOffset={0}
+        className={cn(menuContentVariants({ size }), contentClassName)}
       >
-        <div className="space-y-1" role="menu" aria-label={menuLabel}>
+        <div className={menuListVariants({ itemAppearance })} role="menu" aria-label={menuLabel}>
           {options.map((option) => {
             const selected = option.value === value;
             return (
@@ -65,14 +100,11 @@ export function DropdownMenu<Value extends string>({
                 role="menuitemradio"
                 aria-checked={selected}
                 disabled={option.disabled}
-                className={cn(
-                  "flex w-full cursor-pointer items-start rounded-md border-l-2 text-left outline-none transition-colors",
-                  "disabled:cursor-not-allowed disabled:opacity-50",
-                  optionSizeClasses[size],
-                  selected
-                    ? "border-emerald-500 bg-emerald-50 text-gray-900 dark:border-emerald-400 dark:bg-gray-900 dark:text-gray-100"
-                    : "border-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-white",
-                )}
+                className={menuOptionVariants({
+                  size,
+                  itemAppearance,
+                  selected,
+                })}
                 onClick={() => {
                   if (option.disabled) return;
                   onValueChange(option.value);
@@ -82,11 +114,14 @@ export function DropdownMenu<Value extends string>({
                 <span className="flex min-w-0 flex-col items-start">
                   <span className="font-semibold leading-4">{option.label}</span>
                   {option.description ? (
-                    <span className="mt-0.5 text-[10px] font-normal leading-4 text-gray-500 dark:text-gray-500">
+                    <span className="mt-0.5 text-[10px] font-normal leading-4 text-gray-500 transition-colors group-hover:text-gray-400">
                       {option.description}
                     </span>
                   ) : null}
                 </span>
+                {selected ? (
+                  <Check size={14} className="shrink-0 text-emerald-300" aria-hidden="true" />
+                ) : null}
               </button>
             );
           })}

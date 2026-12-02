@@ -1,5 +1,7 @@
 export { Table } from "./TableRoot";
 export type { TableProps } from "./TableRoot";
+export { StickyTableHeaders } from "./StickyTableHeaders";
+export type { StickyTableHeadersProps } from "./StickyTableHeaders";
 export type { TableLayout } from "./tableVariants";
 export { TableHead } from "./TableHead";
 export { TableBody } from "./TableBody";

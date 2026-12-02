@@ -23,7 +23,7 @@ export * from "./components/Autocomplete/Autocomplete";
 export * from "./components/Drawer/Drawer";
 export * from "./components/Alert/Alert";
 export * from "./components/StatTile/StatTile";
-export * from "./components/SplitProgressBar/SplitProgressBar";
+export * from "./components/ProgressBar/ProgressBar";
 export * from "./components/Divider/Divider";
 export * from "./components/DataRow/DataRow";
 export * from "./components/Skeleton/Skeleton";
