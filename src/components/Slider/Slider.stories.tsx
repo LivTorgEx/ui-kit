@@ -12,6 +12,7 @@ const meta: Meta<typeof Slider> = {
     min: { control: "number" },
     max: { control: "number" },
     step: { control: "number" },
+    valueInput: { control: "boolean" },
   },
 };
 
@@ -26,6 +27,22 @@ export const Default: Story = {
     step: 1,
     defaultValue: 50,
     marks: [0, 25, 50, 75, 100].map((value) => ({
+      value,
+      label: `${value}%`,
+    })),
+  },
+};
+
+export const WithValueInput: Story = {
+  args: {
+    "aria-label": "Margin % of deposit",
+    min: 1,
+    max: 100,
+    step: 1,
+    defaultValue: 40,
+    valueInput: true,
+    valueSuffix: "%",
+    marks: [1, 25, 50, 75, 100].map((value) => ({
       value,
       label: `${value}%`,
     })),
