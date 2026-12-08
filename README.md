@@ -30,6 +30,16 @@ The official design system and React component library for the
 | `Skeleton` | Loading placeholder                           |
 | `Spinner`  | Inline loading spinner                        |
 
+## Blocks
+
+Complete domain blocks built from the components above, under `src/blocks/<domain>/`.
+
+| Block                    | Domain | Description                                                        |
+| ------------------------ | ------ | ------------------------------------------------------------------ |
+| `GridPreviewPanel`       | grid   | Long/short grid metrics with current vs. after (or estimate) values |
+| `BotActionImpactPreview` | bot    | Expected grid, position, and other changes of a bot action          |
+| `BotActionReviewDialog`  | bot    | Two-step bot action dialog: inputs, then review with market header  |
+
 Browse the live Storybook → **<https://ui.livtorgex.com>**
 
 ---

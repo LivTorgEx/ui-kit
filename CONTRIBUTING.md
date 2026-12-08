@@ -17,16 +17,25 @@ Storybook runs at <http://localhost:6006>.
 
 ```
 src/
-  components/<Name>/
-    <Name>.tsx          # implementation
-    <Name>.stories.tsx  # Storybook stories
-  index.ts              # public exports
-  style.css             # Tailwind v4 entry + tokens
+  components/<Name>/            # simple, domain-free primitives
+    <Name>.tsx                  # implementation
+    <Name>.stories.tsx          # Storybook stories
+  blocks/<domain>/<Name>/       # complete domain blocks composed of components
+    <Name>.tsx
+    <Name>.stories.tsx
+  index.ts                      # public exports
+  style.css                     # Tailwind v4 entry + tokens
 ```
+
+- `components/` holds simple primitives with no domain knowledge (Button, Dialog, Table, …).
+- `blocks/<domain>/` holds complete blocks for one domain, built from `components/`
+  (for example `blocks/bot/BotActionReviewDialog`, `blocks/grid/GridPreviewPanel`).
+  Storybook titles follow the path: `Blocks/<Domain>/<Name>`.
+- Components never import from `blocks/`.
 
 Every new component **must**:
 
-1. Live under `src/components/<Name>/`.
+1. Live under `src/components/<Name>/`, or `src/blocks/<domain>/<Name>/` when it is a domain block.
 2. Export from `src/index.ts`.
 3. Include a `<Name>.stories.tsx` covering at least one default state.
 4. Use Tailwind v4 utilities — no inline styles, no CSS modules.
