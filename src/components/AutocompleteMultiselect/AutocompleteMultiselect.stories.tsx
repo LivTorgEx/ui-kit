@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { DIRECTORY_PEOPLE, searchDirectory } from "../../stories/searchDirectory";
 import { AutocompleteMultiselect } from "./AutocompleteMultiselect";
 
 const TOKEN_OPTIONS = [
@@ -114,6 +115,33 @@ export const Disabled: Story = {
 export const EmptyOptions: Story = {
   render: (args) => <StringStory {...args} options={[]} />,
   args: { label: "Tokens", emptyText: "No tokens available." },
+};
+
+/**
+ * Async mode: options load for the typed text (2 characters or more), debounced and aborted
+ * when the text changes. The preselected person (id 47) gets its label from `options`; picked
+ * people keep their labels as chips when a new search does not return them.
+ */
+export const AsyncSearch: StoryObj<typeof AutocompleteMultiselect<number>> = {
+  render: function AsyncSearchStory() {
+    const [selected, setSelected] = useState<number[]>([47]);
+    return (
+      <div className="max-w-sm">
+        <AutocompleteMultiselect<number>
+          label="People"
+          placeholder="Email, name or #id"
+          options={DIRECTORY_PEOPLE.filter((person) => person.value === 47)}
+          selected={selected}
+          onChange={setSelected}
+          loadOptions={searchDirectory}
+          minChars={2}
+          loadingText="Searching..."
+          errorText="Search failed. Edit the text to try again."
+          emptyText="No people match."
+        />
+      </div>
+    );
+  },
 };
 
 function AllVariantsStory() {

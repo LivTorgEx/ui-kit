@@ -45,10 +45,7 @@ export function DynamicUiMetric<TNode extends DynamicUiNode>({
 
   if (!selectedRecord) {
     return (
-      <section
-        aria-label={title}
-        className="bg-[#171717] p-5 text-sm text-gray-400 sm:p-6"
-      >
+      <section aria-label={title} className="bg-[#171717] p-5 text-sm text-gray-400 sm:p-6">
         No active challenge found for this account.
       </section>
     );

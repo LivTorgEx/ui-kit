@@ -1,7 +1,8 @@
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
+import { Text } from "../Text/Text";
 
 const trackVariants = cva("relative isolate w-full bg-gray-200 dark:bg-gray-800", {
   variants: {
@@ -37,6 +38,7 @@ const fillVariants = cva(
       tone: {
         positive: "bg-emerald-500",
         negative: "bg-rose-500",
+        warning: "bg-amber-500",
         muted: "bg-gray-500",
       },
       intensity: {
@@ -52,9 +54,11 @@ const fillVariants = cva(
     compoundVariants: [
       { tone: "positive", intensity: "background", className: "bg-emerald-500/35" },
       { tone: "negative", intensity: "background", className: "bg-rose-500/35" },
+      { tone: "warning", intensity: "background", className: "bg-amber-500/35" },
       { tone: "muted", intensity: "background", className: "bg-gray-500/20" },
       { tone: "positive", intensity: "segment", className: "bg-emerald-500/20" },
       { tone: "negative", intensity: "segment", className: "bg-rose-500/20" },
+      { tone: "warning", intensity: "segment", className: "bg-amber-500/20" },
       { tone: "muted", intensity: "segment", className: "bg-gray-500/20" },
     ],
     defaultVariants: {
@@ -66,7 +70,7 @@ const fillVariants = cva(
   },
 );
 
-type ProgressTone = NonNullable<VariantProps<typeof fillVariants>["tone"]>;
+export type ProgressBarTone = NonNullable<VariantProps<typeof fillVariants>["tone"]>;
 type ProgressAppearance = NonNullable<VariantProps<typeof trackVariants>["appearance"]>;
 type ProgressSize = NonNullable<VariantProps<typeof trackVariants>["size"]>;
 type ProgressDirection = NonNullable<VariantProps<typeof fillVariants>["direction"]>;
@@ -75,38 +79,68 @@ type FillIntensity = NonNullable<VariantProps<typeof fillVariants>["intensity"]>
 type ProgressSegment = {
   label: string;
   value: number;
-  tone: ProgressTone;
+  tone: ProgressBarTone;
 };
 
+/**
+ * - `progressbar` (default): progress of a task (`role="progressbar"`), named by `ariaLabel`.
+ * - `meter`: a measurement within a known range, such as usage of a limit (`role="meter"`). It
+ *   shows `label` and `valueText` above the bar; `valueText` is also the `aria-valuetext`.
+ */
+export type ProgressBarSemantics = "progressbar" | "meter";
+
 type ProgressBarBaseProps = {
-  ariaLabel: string;
   appearance?: ProgressAppearance;
   size?: ProgressSize;
+  /** Classes for the bar (track) element. */
   className?: string;
   children?: ReactNode;
 };
 
 type ValueProgressProps = {
+  semantics?: "progressbar";
+  ariaLabel: string;
   value: number;
   max: number;
-  tone?: ProgressTone;
+  tone?: ProgressBarTone;
   direction?: ProgressDirection;
   segments?: never;
+  label?: never;
+  valueText?: never;
 };
 
 type SegmentedProgressProps = {
+  semantics?: never;
+  ariaLabel: string;
   segments: readonly [ProgressSegment, ...ProgressSegment[]];
   value?: never;
   max?: never;
   tone?: never;
   direction?: never;
+  label?: never;
+  valueText?: never;
 };
 
-export type ProgressBarProps = ProgressBarBaseProps & (ValueProgressProps | SegmentedProgressProps);
+type MeterProgressProps = {
+  semantics: "meter";
+  /** Visible name of the meter. */
+  label: ReactNode;
+  /** Visible value, also read by screen readers, for example "3 of 5 sessions". */
+  valueText: string;
+  value: number;
+  max: number;
+  tone?: ProgressBarTone;
+  ariaLabel?: never;
+  direction?: never;
+  segments?: never;
+};
+
+export type ProgressBarProps = ProgressBarBaseProps &
+  (ValueProgressProps | SegmentedProgressProps | MeterProgressProps);
 
 type Fill = {
   key: string;
-  tone: ProgressTone;
+  tone: ProgressBarTone;
   direction: ProgressDirection;
   intensity: FillIntensity;
   width: number;
@@ -114,7 +148,9 @@ type Fill = {
 };
 
 export function ProgressBar(props: ProgressBarProps) {
-  const { ariaLabel, appearance = "line", size = "sm", className, children } = props;
+  const { appearance = "line", size = "sm", className, children } = props;
+  const labelId = useId();
+  const meter = props.semantics === "meter" ? props : undefined;
   const segments = "segments" in props ? props.segments : undefined;
   const hasSegments = segments !== undefined;
   const safeMax =
@@ -155,17 +191,21 @@ export function ProgressBar(props: ProgressBarProps) {
           width: percentage,
         },
       ];
-  const accessibleLabel = hasSegments
-    ? `${ariaLabel}: ${safeSegments.map(({ label, value }) => `${label} ${value}`).join(", ")}`
-    : ariaLabel;
+  const accessibleLabel = meter
+    ? undefined
+    : hasSegments
+      ? `${props.ariaLabel}: ${safeSegments.map(({ label, value }) => `${label} ${value}`).join(", ")}`
+      : props.ariaLabel;
 
-  return (
+  const bar = (
     <div
-      role={hasSegments ? "img" : "progressbar"}
+      role={meter ? "meter" : hasSegments ? "img" : "progressbar"}
       aria-label={accessibleLabel}
+      aria-labelledby={meter ? labelId : undefined}
       aria-valuemin={hasSegments ? undefined : 0}
       aria-valuemax={hasSegments ? undefined : safeMax}
       aria-valuenow={hasSegments ? undefined : safeValue}
+      aria-valuetext={meter?.valueText}
       className={cn(trackVariants({ appearance, size }), className)}
     >
       {fills.map((fill) => (
@@ -191,6 +231,29 @@ export function ProgressBar(props: ProgressBarProps) {
           {children}
         </div>
       ) : null}
+    </div>
+  );
+
+  if (!meter) return bar;
+
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <div className="flex min-w-0 items-baseline justify-between gap-3">
+        <Text as="span" id={labelId} variant="caption" tone="muted" className="min-w-0">
+          {meter.label}
+        </Text>
+        {/* The meter's `aria-valuetext` reads the value, so the visible copy is hidden. */}
+        <Text
+          as="span"
+          variant="caption"
+          weight="medium"
+          aria-hidden="true"
+          className="shrink-0 tabular-nums"
+        >
+          {meter.valueText}
+        </Text>
+      </div>
+      {bar}
     </div>
   );
 }

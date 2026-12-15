@@ -1,4 +1,7 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Button } from "../Button/Button";
+import { GroupButton } from "./GroupButton";
 import { TextField } from "./TextField";
 import { TextareaField } from "./TextareaField";
 import { PasswordField } from "./PasswordField";
@@ -56,6 +59,47 @@ export const Small: TextStory = {
   args: { label: "Symbol", placeholder: "BTC-USDT", fieldSize: "sm" },
 };
 
+/**
+ * The label points at the control with `htmlFor`. The visible hint or error is linked through the
+ * control's `aria-describedby`, and an error also sets `aria-invalid`. Ids come from `useId`, or
+ * from the caller's `id` (the "Email" field uses `id="account-email"`). A group of buttons keeps
+ * its `aria-labelledby` label and links its hint or error the same way.
+ */
+export const LinkedLabelAndMessages: StoryObj = {
+  name: "Linked label, hint and error",
+  render: function LinkedLabelAndMessagesStory() {
+    const [side, setSide] = useState("long");
+    return (
+      <div className="space-y-5">
+        <TextField label="Amount" placeholder="0.00" hint="Minimum order: $10" />
+        <TextField
+          id="account-email"
+          label="Email"
+          defaultValue="invalid-email"
+          error="Please enter a valid email address."
+        />
+        <TextareaField label="Notes" hint="Plain text only" rows={2} />
+        <PasswordField label="Password" hint="At least 12 characters." />
+        <SelectField
+          label="Exchange"
+          error="Selection required."
+          options={[{ value: "", label: "Choose…" }]}
+        />
+        <GroupButton
+          label="Side"
+          hint="Long enters on a bullish signal."
+          value={side}
+          onChange={setSide}
+          options={[
+            { value: "long", label: "Long" },
+            { value: "short", label: "Short" },
+          ]}
+        />
+      </div>
+    );
+  },
+};
+
 // ─── TextareaField ─────────────────────────────────────────────────────────────
 
 export const Textarea: StoryObj<typeof TextareaField> = {
@@ -72,6 +116,50 @@ export const Textarea: StoryObj<typeof TextareaField> = {
       />
     </div>
   ),
+};
+
+/**
+ * `autoResize` grows the field with its text, from `minRows` to `maxRows` lines, then it scrolls.
+ * It works controlled (clearing the value shrinks it back) and uncontrolled.
+ */
+export const TextareaAutoResize: StoryObj<typeof TextareaField> = {
+  name: "TextareaField auto-resize",
+  render: function TextareaAutoResizeStory() {
+    const [text, setText] = useState("");
+    return (
+      <div className="max-w-sm bg-gray-950 p-6 rounded-2xl border border-gray-800 space-y-4">
+        <TextareaField
+          label="Comment"
+          placeholder="Write a comment"
+          autoResize={{ minRows: 2, maxRows: 8 }}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          fieldSize="sm"
+        />
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="xs"
+            onClick={() =>
+              setText(Array.from({ length: 12 }, (_, index) => `Line ${index + 1}`).join("\n"))
+            }
+          >
+            Fill 12 lines
+          </Button>
+          <Button type="button" variant="ghost" size="xs" onClick={() => setText("")}>
+            Clear
+          </Button>
+        </div>
+        <TextareaField
+          label="Uncontrolled"
+          defaultValue={"First line\nSecond line\nThird line"}
+          autoResize={{ minRows: 1, maxRows: 4 }}
+          fieldSize="sm"
+        />
+      </div>
+    );
+  },
 };
 
 // ─── PasswordField ─────────────────────────────────────────────────────────────

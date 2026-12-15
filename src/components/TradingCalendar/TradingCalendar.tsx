@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { addMonths, format, isSameMonth, isToday, subMonths } from "date-fns";
 import { cn } from "../../utils/cn";
+import { ChevronLeftIcon } from "../../icons/ChevronLeftIcon";
+import { ChevronRightIcon } from "../../icons/ChevronRightIcon";
 
 const WEEK_DAYS = [
   { short: "S", full: "Sun" },
@@ -28,34 +30,6 @@ export interface TradingCalendarProps {
   dayCellClassName?: string;
   /** Tailwind class(es) for day cell min-height. Defaults to responsive `min-h-[70px] sm:min-h-[130px]`. */
   dayCellMinHeightClassName?: string;
-}
-
-function ChevronLeftIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
-      <path
-        d="M12.5 4.5L7 10l5.5 5.5"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function ChevronRightIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
-      <path
-        d="M7.5 4.5L13 10l-5.5 5.5"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
 }
 
 function CalendarSkeleton({ minHeightClassName }: { minHeightClassName: string }) {

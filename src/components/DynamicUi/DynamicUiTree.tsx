@@ -65,9 +65,7 @@ export function DynamicUiTree<TNode extends DynamicUiNode>({
   };
 
   return (
-    <div className="w-full space-y-4">
-      {(childrenByParent.get(null) ?? []).map(renderNode)}
-    </div>
+    <div className="w-full space-y-4">{(childrenByParent.get(null) ?? []).map(renderNode)}</div>
   );
 }
 

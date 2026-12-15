@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode, type Ref } from "react";
 import { Button, type ButtonRadius, type ButtonSize } from "../Button/Button";
 import { cn } from "../../utils/cn";
 
@@ -18,6 +18,8 @@ export interface LoadingButtonProps extends ButtonHTMLAttributes<HTMLButtonEleme
   size?: ButtonSize;
   rounded?: ButtonRadius;
   children: ReactNode;
+  /** Ref to the `<button>` element, for example to focus it. */
+  ref?: Ref<HTMLButtonElement>;
 }
 
 const variantToButtonVariant: Record<

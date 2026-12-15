@@ -10,7 +10,14 @@ import {
   CommandItem,
   CommandList,
 } from "../Command/Command";
+import { fieldLabelVariants, type FieldSize } from "../Field/_base";
 import { Popover, PopoverContent, PopoverTrigger } from "../Popover/Popover";
+import { AutocompleteStatus } from "../Autocomplete/AutocompleteStatus";
+import {
+  ASYNC_OPTIONS_DEFAULTS,
+  defaultMinCharsText,
+  useAsyncOptions,
+} from "../Autocomplete/useAsyncOptions";
 import { cn } from "../../utils/cn";
 
 export type AutocompleteOption<V extends string | number> = {
@@ -21,9 +28,30 @@ export type AutocompleteOption<V extends string | number> = {
 
 export interface AutocompleteMultiselectProps<V extends string | number> {
   label?: string;
+  /**
+   * The options to filter as the user types. With `loadOptions` the list shows the loaded options
+   * instead, and `options` only supplies the labels of selected values that are not among them,
+   * for example values restored from the URL.
+   */
   options: AutocompleteOption<V>[];
   selected: V[];
   onChange: (next: V[]) => void;
+  /**
+   * Async mode: loads the options for the typed text (trimmed) instead of filtering `options`.
+   * Calls are debounced; `signal` aborts when the text changes, the list closes or the field
+   * unmounts. Picked options keep their labels after the loaded options change.
+   */
+  loadOptions?: (query: string, signal: AbortSignal) => Promise<readonly AutocompleteOption<V>[]>;
+  /** Async mode: characters to type before loading starts. Defaults to 1; 0 loads on open. */
+  minChars?: number;
+  /** Async mode: wait after the last keystroke before loading. Defaults to 250 ms. */
+  debounceMs?: number;
+  /** Async mode: shown while options load. */
+  loadingText?: string;
+  /** Async mode: shown when loading fails; typing again retries. */
+  errorText?: string;
+  /** Async mode: shown while the text is shorter than `minChars`. */
+  minCharsText?: string;
   placeholder?: string;
   emptyText?: string;
   error?: boolean;
@@ -32,6 +60,8 @@ export interface AutocompleteMultiselectProps<V extends string | number> {
   maxChips?: number;
   className?: string;
   disabled?: boolean;
+  /** The label size, as on the other kit fields (`InputField`, `SelectField`). Defaults to `md`. */
+  fieldSize?: FieldSize;
 }
 
 export function AutocompleteMultiselect<V extends string | number>({
@@ -39,6 +69,12 @@ export function AutocompleteMultiselect<V extends string | number>({
   options,
   selected,
   onChange,
+  loadOptions,
+  minChars = ASYNC_OPTIONS_DEFAULTS.minChars,
+  debounceMs = ASYNC_OPTIONS_DEFAULTS.debounceMs,
+  loadingText = ASYNC_OPTIONS_DEFAULTS.loadingText,
+  errorText = ASYNC_OPTIONS_DEFAULTS.errorText,
+  minCharsText = defaultMinCharsText(minChars),
   placeholder = "Search...",
   emptyText = "No matches",
   error = false,
@@ -46,21 +82,41 @@ export function AutocompleteMultiselect<V extends string | number>({
   maxChips = 3,
   className,
   disabled = false,
+  fieldSize = "md",
 }: AutocompleteMultiselectProps<V>) {
   const triggerId = useId();
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  /** Async mode: every picked option, so chips keep their labels when the loaded options change. */
+  const [pickedOptions, setPickedOptions] = useState<ReadonlyMap<V, AutocompleteOption<V>>>(
+    () => new Map(),
+  );
+  const asyncMode = loadOptions !== undefined;
+  const asyncOptions = useAsyncOptions({ loadOptions, query, open, minChars, debounceMs });
+  const listOptions = asyncMode ? asyncOptions.options : options;
 
   const optionMap = useMemo(() => {
     const map = new Map<V, AutocompleteOption<V>>();
+    // Async mode: loaded options win over `options`, which win over remembered picks.
+    if (asyncMode) for (const [v, o] of pickedOptions) map.set(v, o);
     for (const o of options) map.set(o.value, o);
+    if (asyncMode) for (const o of listOptions) map.set(o.value, o);
     return map;
-  }, [options]);
+  }, [asyncMode, pickedOptions, options, listOptions]);
   const selectedSet = useMemo(() => new Set<V>(selected), [selected]);
 
-  const toggle = (value: V) => {
+  const changeOpen = (next: boolean) => {
+    setOpen(next);
+    // The search text starts empty each time the list opens.
+    if (!next) setQuery("");
+  };
+
+  const toggle = (option: AutocompleteOption<V>) => {
+    const value = option.value;
     if (selectedSet.has(value)) {
       onChange(selected.filter((v) => v !== value));
     } else {
+      if (asyncMode) setPickedOptions((current) => new Map(current).set(value, option));
       onChange([...selected, value]);
     }
   };
@@ -77,20 +133,14 @@ export function AutocompleteMultiselect<V extends string | number>({
   const overflow = selected.length - chips.length;
 
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
+    <div className={cn("flex flex-col", className)}>
       {label && (
-        <label
-          htmlFor={triggerId}
-          className={cn(
-            "text-xs font-medium uppercase tracking-wider",
-            error ? "text-red-500" : "text-gray-500 dark:text-gray-400",
-          )}
-        >
+        <label htmlFor={triggerId} className={fieldLabelVariants({ fieldSize })}>
           {label}
         </label>
       )}
 
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={changeOpen}>
         <PopoverTrigger asChild>
           <button
             id={triggerId}
@@ -171,18 +221,30 @@ export function AutocompleteMultiselect<V extends string | number>({
         </PopoverTrigger>
 
         <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
-          <Command>
-            <CommandInput placeholder={placeholder} />
-            <CommandList>
-              <CommandEmpty>{emptyText}</CommandEmpty>
+          <Command shouldFilter={!asyncMode}>
+            <CommandInput placeholder={placeholder} value={query} onValueChange={setQuery} />
+            {asyncMode ? (
+              <AutocompleteStatus
+                status={asyncOptions.status}
+                hasOptions={listOptions.length > 0}
+                minCharsText={minCharsText}
+                loadingText={loadingText}
+                errorText={errorText}
+                emptyText={emptyText}
+              />
+            ) : null}
+            <CommandList
+              aria-busy={asyncMode && asyncOptions.status === "loading" ? true : undefined}
+            >
+              {asyncMode ? null : <CommandEmpty>{emptyText}</CommandEmpty>}
               <CommandGroup>
-                {options.map((opt) => {
+                {listOptions.map((opt) => {
                   const active = selectedSet.has(opt.value);
                   return (
                     <CommandItem
                       key={String(opt.value)}
                       value={`${opt.label} ${opt.hint ?? ""} ${String(opt.value)}`}
-                      onSelect={() => toggle(opt.value)}
+                      onSelect={() => toggle(opt)}
                     >
                       <span
                         className={cn(
@@ -211,7 +273,12 @@ export function AutocompleteMultiselect<V extends string | number>({
       </Popover>
 
       {helperText && (
-        <p className={cn("text-xs", error ? "text-red-500" : "text-gray-500 dark:text-gray-400")}>
+        <p
+          className={cn(
+            "mt-1.5 text-xs",
+            error ? "text-red-500" : "text-gray-500 dark:text-gray-400",
+          )}
+        >
           {helperText}
         </p>
       )}

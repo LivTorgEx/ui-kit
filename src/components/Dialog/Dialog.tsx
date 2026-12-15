@@ -1,14 +1,24 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { X } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { Button } from "../Button/Button";
+import { PortalContainerContext } from "../../context/PortalContainerContext";
 import { cn } from "../../utils/cn";
 
 const dialogVariants = cva(
-  "m-auto flex max-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-lg border border-gray-700 bg-gray-950 p-0 text-gray-100 shadow-2xl backdrop:bg-black/70 sm:max-h-[calc(100dvh-3rem)]",
+  "m-auto flex flex-col overflow-hidden rounded-lg border border-gray-700 bg-gray-950 p-0 text-gray-100 shadow-2xl backdrop:bg-black/70",
   {
     variants: {
       size: {
@@ -16,9 +26,11 @@ const dialogVariants = cva(
         md: "w-[min(94vw,520px)]",
         lg: "w-[min(94vw,760px)]",
       },
+      // The height cap is per variant: `always` must not carry an `sm:` cap, which would win over
+      // its `max-h-none` from `sm` up.
       fullScreen: {
-        false: "",
-        auto: "max-sm:m-0 max-sm:h-[100dvh] max-sm:max-h-none max-sm:w-screen max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:pt-[env(safe-area-inset-top)] max-sm:pb-[env(safe-area-inset-bottom)]",
+        false: "max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)]",
+        auto: "max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] max-sm:m-0 max-sm:h-[100dvh] max-sm:max-h-none max-sm:w-screen max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:pt-[env(safe-area-inset-top)] max-sm:pb-[env(safe-area-inset-bottom)]",
         always:
           "m-0 h-[100dvh] max-h-none w-screen max-w-none rounded-none border-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
       },
@@ -47,6 +59,9 @@ const dialogHeaderVariants = cva(
 
 export type DialogSize = NonNullable<VariantProps<typeof dialogVariants>["size"]>;
 
+/** `alertdialog` marks a dialog that interrupts the user to confirm or acknowledge something. */
+export type DialogRole = "dialog" | "alertdialog";
+
 export interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -63,6 +78,16 @@ export interface DialogProps {
   fullScreen?: "auto" | "always" | false;
   /** Mount the dialog while closed instead of waiting until it opens. */
   mountOnInit?: boolean;
+  role?: DialogRole;
+  /**
+   * Ids of the elements that describe the dialog, for content rendered in `children`. Defaults
+   * to the `description` text.
+   */
+  ariaDescribedBy?: string;
+  /** Element focused when the dialog opens. Defaults to the first focusable element. */
+  initialFocusRef?: RefObject<HTMLElement | null>;
+  /** Focus the element that had focus before the dialog opened again when it closes. */
+  restoreFocus?: boolean;
 }
 
 export function Dialog({
@@ -79,8 +104,18 @@ export function Dialog({
   size = "sm",
   fullScreen = false,
   mountOnInit = false,
+  role = "dialog",
+  ariaDescribedBy,
+  initialFocusRef,
+  restoreFocus = false,
 }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  /** The `<dialog>` element: the kit overlays inside the dialog portal into it. */
+  const [portalContainer, setPortalContainer] = useState<HTMLDialogElement | null>(null);
+  const attachDialog = useCallback((node: HTMLDialogElement | null) => {
+    dialogRef.current = node;
+    setPortalContainer(node);
+  }, []);
   const dragRef = useRef<{
     pointerId: number;
     clientX: number;
@@ -93,16 +128,46 @@ export function Dialog({
     maxY: number;
   } | null>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  /** The opened dialog and the element `restoreFocus` returns focus to when it closes. */
+  const returnFocusRef = useRef<{ dialog: HTMLDialogElement; target: HTMLElement } | null>(null);
+  /** Whether the current pointer press started on the backdrop (the `<dialog>` itself). */
+  const backdropPressRef = useRef(false);
   const titleId = useId();
   const descriptionId = useId();
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog) return;
+    if (open) {
+      if (dialog && !dialog.open) {
+        // Saved only when the dialog really opens: a StrictMode effect re-run finds it open
+        // already and keeps the element that had focus before `showModal` moved it.
+        const previous = document.activeElement;
+        returnFocusRef.current =
+          restoreFocus && previous instanceof HTMLElement ? { dialog, target: previous } : null;
+        dialog.showModal();
+        initialFocusRef?.current?.focus();
+      }
+      return;
+    }
 
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
+    // Closed: the dialog element is closed here, or (without `mountOnInit`) already removed.
+    if (dialog?.open) dialog.close();
+    const saved = returnFocusRef.current;
+    returnFocusRef.current = null;
+    if (saved?.target.isConnected) saved.target.focus();
+  }, [open, initialFocusRef, restoreFocus]);
+
+  // Unmounted while open: focus returns once the dialog has left the document and the page is
+  // no longer inert. StrictMode's simulated unmount leaves the dialog in place and is skipped.
+  useEffect(
+    () => () => {
+      const saved = returnFocusRef.current;
+      if (!saved || saved.dialog.isConnected) return;
+      returnFocusRef.current = null;
+      if (saved.target.isConnected) saved.target.focus();
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!draggable) return;
@@ -181,16 +246,27 @@ export function Dialog({
 
   return (
     <dialog
-      ref={dialogRef}
+      ref={attachDialog}
+      role={role === "alertdialog" ? role : undefined}
       aria-labelledby={titleId}
-      aria-describedby={description ? descriptionId : undefined}
+      aria-describedby={ariaDescribedBy ?? (description ? descriptionId : undefined)}
       onCancel={(event) => {
+        // A file input inside fires a bubbling `cancel` when its picker is dismissed; only the
+        // dialog's own cancel (Escape) closes it.
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         onOpenChange(false);
       }}
       onClose={() => onOpenChange(false)}
+      onPointerDown={(event) => {
+        backdropPressRef.current = event.target === event.currentTarget;
+      }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onOpenChange(false);
+        // Only a press that starts and ends on the backdrop closes the dialog. A text selection
+        // dragged from a field out onto the backdrop also ends with a click on the dialog.
+        const pressedBackdrop = backdropPressRef.current;
+        backdropPressRef.current = false;
+        if (pressedBackdrop && event.target === event.currentTarget) onOpenChange(false);
       }}
       style={{
         display: open ? "flex" : "none",
@@ -198,38 +274,40 @@ export function Dialog({
       }}
       className={cn(dialogVariants({ size, fullScreen }), className)}
     >
-      <div
-        className={dialogHeaderVariants({ draggable })}
-        onPointerDown={onDragStart}
-        onPointerMove={onDragMove}
-        onPointerUp={onDragEnd}
-        onPointerCancel={onDragEnd}
-      >
-        <div className="flex min-w-0 items-start gap-2">
-          {headerLeading}
-          <div className="min-w-0">
-            <h2 id={titleId} className="text-sm font-semibold">
-              {title}
-            </h2>
-            {description ? (
-              <p id={descriptionId} className="mt-1 text-xs text-gray-400">
-                {description}
-              </p>
-            ) : null}
-          </div>
-        </div>
-        <Button
-          type="button"
-          size="sm"
-          variant="icon-ghost"
-          aria-label="Close dialog"
-          onClick={() => onOpenChange(false)}
+      <PortalContainerContext.Provider value={portalContainer}>
+        <div
+          className={dialogHeaderVariants({ draggable })}
+          onPointerDown={onDragStart}
+          onPointerMove={onDragMove}
+          onPointerUp={onDragEnd}
+          onPointerCancel={onDragEnd}
         >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </Button>
-      </div>
-      <div className={cn("min-h-0 flex-1 overflow-y-auto p-4", contentClassName)}>{children}</div>
-      {actions}
+          <div className="flex min-w-0 items-start gap-2">
+            {headerLeading}
+            <div className="min-w-0">
+              <h2 id={titleId} className="text-sm font-semibold">
+                {title}
+              </h2>
+              {description ? (
+                <p id={descriptionId} className="mt-1 text-xs text-gray-400">
+                  {description}
+                </p>
+              ) : null}
+            </div>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="icon-ghost"
+            aria-label="Close dialog"
+            onClick={() => onOpenChange(false)}
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </div>
+        <div className={cn("min-h-0 flex-1 overflow-y-auto p-4", contentClassName)}>{children}</div>
+        {actions}
+      </PortalContainerContext.Provider>
     </dialog>
   );
 }

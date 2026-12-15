@@ -2,14 +2,14 @@ import { useId, type KeyboardEvent, type ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Button, type ButtonSize, type ButtonVariant } from "../Button/Button";
 import { cn } from "../../utils/cn";
-import { FieldWrapper } from "./FieldWrapper";
+import { FieldWrapper, useFieldControlIds } from "./FieldWrapper";
 import type { FieldSize, FieldVariant } from "./_base";
 
 const groupButtonVariants = cva("inline-flex", {
   variants: {
     appearance: {
       segmented:
-        "rounded-md border border-gray-300 bg-gray-50 p-1 dark:border-gray-700 dark:bg-gray-900",
+        "rounded-md bg-gray-50 ring-1 ring-inset ring-gray-300 dark:bg-gray-900 dark:ring-gray-700 [&>button:first-child]:rounded-l-md [&>button:last-child]:rounded-r-md",
       tabs: "max-w-full gap-1 overflow-x-auto rounded-none border-0 bg-transparent p-0 dark:bg-transparent",
       pills:
         "flex max-w-full gap-1 overflow-x-auto rounded-none border-0 bg-transparent p-0 dark:bg-transparent",
@@ -94,6 +94,7 @@ export function GroupButton<Value extends string = string>({
   const generatedId = useId();
   const groupId = `${generatedId}-group`;
   const labelId = `${generatedId}-label`;
+  const field = useFieldControlIds({ error, hint });
   const isTabGroup = appearance === "tabs" || appearance === "pills";
   const selectedIndex = options.findIndex((option) => option.value === value);
 
@@ -133,7 +134,9 @@ export function GroupButton<Value extends string = string>({
       label={label}
       labelId={label ? labelId : undefined}
       hint={hint}
+      hintId={field.hintId}
       error={error}
+      errorId={field.errorId}
       fieldSize={fieldSize}
       variant={fieldVariant}
       className={className}
@@ -144,6 +147,9 @@ export function GroupButton<Value extends string = string>({
         role={isTabGroup ? "tablist" : "radiogroup"}
         aria-label={ariaLabel}
         aria-labelledby={label ? labelId : undefined}
+        aria-describedby={field.describedBy}
+        // ARIA supports aria-invalid on radiogroup, not on tablist.
+        aria-invalid={!isTabGroup && error ? true : undefined}
         aria-orientation="horizontal"
       >
         {options.map((option, index) => {
@@ -155,7 +161,7 @@ export function GroupButton<Value extends string = string>({
               key={option.value}
               variant={optionButtonVariants[appearance][selectionState]}
               size={size}
-              rounded={appearance === "compact" || appearance === "tabs" ? "none" : "md"}
+              rounded={appearance === "pills" ? "md" : "none"}
               className={
                 appearance === "pills"
                   ? "flex-1 whitespace-nowrap rounded-2xl px-3 py-2.5 text-sm"

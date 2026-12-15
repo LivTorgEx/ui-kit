@@ -15,6 +15,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: #030712;
   --foreground: #f9fafb;
   --card: #111827;

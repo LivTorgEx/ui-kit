@@ -8,6 +8,7 @@ const meta: Meta<typeof Alert> = {
   argTypes: {
     variant: { control: "select", options: ["info", "success", "warning", "error"] },
     title: { control: "text" },
+    role: { control: "select", options: ["alert", "status"] },
     children: { control: "text" },
   },
 };
@@ -34,6 +35,21 @@ export const Warning: Story = {
 };
 export const Error: Story = {
   args: { variant: "error", title: "Error", children: "Failed to connect to exchange API." },
+};
+
+/** `role="alert"` makes screen readers announce the message at once, e.g. a failed sign-in. */
+export const RoleAlert: Story = {
+  args: {
+    variant: "error",
+    role: "alert",
+    title: "Sign-in failed",
+    children: "The email or password is incorrect.",
+  },
+};
+
+/** `role="status"` announces a non-urgent update without interrupting the user. */
+export const RoleStatus: Story = {
+  args: { variant: "success", role: "status", children: "Settings saved." },
 };
 
 export const AllVariants: Story = {

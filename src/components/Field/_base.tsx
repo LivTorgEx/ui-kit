@@ -82,6 +82,25 @@ export const fieldControlVariants = cva(
 );
 
 export type FieldSize = NonNullable<VariantProps<typeof fieldControlVariants>["fieldSize"]>;
+
+/** The label of every kit field: the form fields, `DateRangeField` and the autocompletes. */
+export const fieldLabelVariants = cva("block font-medium", {
+  variants: {
+    fieldSize: {
+      md: "mb-2 text-sm",
+      sm: "mb-1.5 text-xs",
+      xs: "mb-1 text-[10px]",
+    },
+    variant: {
+      default: "text-white",
+      trading: "text-gray-600 dark:text-gray-400",
+    },
+  },
+  defaultVariants: {
+    fieldSize: "md",
+    variant: "default",
+  },
+});
 export type FieldVariant = NonNullable<VariantProps<typeof fieldControlVariants>["variant"]>;
 export type FieldControlKind = NonNullable<VariantProps<typeof fieldControlVariants>["control"]>;
 

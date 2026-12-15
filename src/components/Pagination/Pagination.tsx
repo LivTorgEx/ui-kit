@@ -1,6 +1,45 @@
-import type { HTMLAttributes } from "react";
+"use client";
+
+import { useId, type HTMLAttributes, type ReactNode } from "react";
+import { cva } from "class-variance-authority";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { cn } from "../../utils/cn";
 import { Button } from "../Button/Button";
+import { SelectField } from "../Field/SelectField";
+import { Text } from "../Text/Text";
+
+const paginationVariants = cva("flex items-center gap-1", {
+  variants: {
+    layout: {
+      centered: "justify-center",
+      split: "flex-wrap justify-between gap-x-4 gap-y-2",
+    },
+  },
+  defaultVariants: {
+    layout: "centered",
+  },
+});
+
+/** Item counts behind the range label. */
+export interface PaginationRange {
+  totalItems: number;
+  pageSize: number;
+}
+
+/** One-based, inclusive item range of the current page; all zero when there are no items. */
+export interface PaginationRangeLabel {
+  from: number;
+  to: number;
+  total: number;
+}
+
+export interface PaginationPageSizeControl {
+  value: number;
+  options: readonly number[];
+  onChange: (size: number) => void;
+  /** Visible label of the page-size select. */
+  label?: string;
+}
 
 export interface PaginationProps extends HTMLAttributes<HTMLDivElement> {
   /** Zero-indexed current page */
@@ -13,6 +52,34 @@ export interface PaginationProps extends HTMLAttributes<HTMLDivElement> {
   previousLabel?: string;
   /** Accessible label for the Next button. */
   nextLabel?: string;
+  /** Shows the item range of the current page on the left, for example "26–50 of 312". */
+  range?: PaginationRange;
+  /**
+   * Shows a page-size select next to the page buttons. Reset `page` to 0 when the size changes.
+   */
+  pageSizeControl?: PaginationPageSizeControl;
+  /** Custom range label; the default reads "26–50 of 312" and "0 of 0" when empty. */
+  formatRange?: (range: PaginationRangeLabel) => ReactNode;
+}
+
+const numberFormat = new Intl.NumberFormat("en-US");
+
+function resolveRange(
+  page: number,
+  { totalItems, pageSize }: PaginationRange,
+): PaginationRangeLabel {
+  const total = Math.max(0, totalItems);
+  if (total === 0 || pageSize <= 0) return { from: 0, to: 0, total };
+  return {
+    from: Math.min(page * pageSize + 1, total),
+    to: Math.min((page + 1) * pageSize, total),
+    total,
+  };
+}
+
+function defaultFormatRange({ from, to, total }: PaginationRangeLabel): string {
+  if (total === 0) return "0 of 0";
+  return `${numberFormat.format(from)}–${numberFormat.format(to)} of ${numberFormat.format(total)}`;
 }
 
 export function Pagination({
@@ -21,9 +88,13 @@ export function Pagination({
   onPageChange,
   previousLabel = "Previous page",
   nextLabel = "Next page",
-  className = "",
+  range,
+  pageSizeControl,
+  formatRange = defaultFormatRange,
+  className,
   ...rest
 }: PaginationProps) {
+  const pageSizeLabelId = useId();
   const safeTotal = Math.max(1, totalPages);
   const clamped = Math.min(Math.max(0, page), safeTotal - 1);
   const isFirst = clamped === 0;
@@ -44,14 +115,10 @@ export function Pagination({
         ];
   const hasLeadingGap = pageNumbers[1] > 1;
   const hasTrailingGap = pageNumbers[pageNumbers.length - 2] < safeTotal - 2;
+  const split = range !== undefined || pageSizeControl !== undefined;
 
-  return (
-    <div
-      {...rest}
-      role="navigation"
-      aria-label="Pagination"
-      className={`flex items-center justify-center gap-1 ${className}`}
-    >
+  const pageButtons = (
+    <>
       <Button
         variant="icon-ghost"
         size="xs"
@@ -116,6 +183,54 @@ export function Pagination({
       >
         <ChevronsRight aria-hidden="true" size={15} />
       </Button>
+    </>
+  );
+
+  return (
+    <div
+      {...rest}
+      role="navigation"
+      aria-label="Pagination"
+      className={cn(paginationVariants({ layout: split ? "split" : "centered" }), className)}
+    >
+      {split ? (
+        <>
+          {range !== undefined ? (
+            <Text
+              as="p"
+              variant="caption"
+              tone="muted"
+              aria-live="polite"
+              aria-atomic="true"
+              className="tabular-nums"
+            >
+              {formatRange(resolveRange(clamped, range))}
+            </Text>
+          ) : null}
+          <div className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-2">
+            {pageSizeControl !== undefined ? (
+              <div className="flex items-center gap-2">
+                <Text as="span" id={pageSizeLabelId} variant="caption" tone="muted">
+                  {pageSizeControl.label ?? "Rows per page"}
+                </Text>
+                <SelectField
+                  fieldSize="xs"
+                  aria-labelledby={pageSizeLabelId}
+                  value={pageSizeControl.value}
+                  onChange={(event) => pageSizeControl.onChange(Number(event.target.value))}
+                  options={pageSizeControl.options.map((option) => ({
+                    value: option,
+                    label: numberFormat.format(option),
+                  }))}
+                />
+              </div>
+            ) : null}
+            <div className="flex items-center gap-1">{pageButtons}</div>
+          </div>
+        </>
+      ) : (
+        pageButtons
+      )}
     </div>
   );
 }

@@ -64,3 +64,46 @@ export const CustomLabels: Story = {
     nextLabel: "Next",
   },
 };
+
+/** Range label on the left, page-size select and page buttons on the right. */
+export const WithRangeAndPageSize: Story = {
+  render: function WithRangeAndPageSizeStory() {
+    const totalItems = 312;
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(25);
+
+    return (
+      <Pagination
+        page={page}
+        totalPages={Math.ceil(totalItems / pageSize)}
+        onPageChange={setPage}
+        range={{ totalItems, pageSize }}
+        pageSizeControl={{
+          value: pageSize,
+          options: [25, 50, 100],
+          onChange: (size) => {
+            setPageSize(size);
+            setPage(0);
+          },
+        }}
+      />
+    );
+  },
+};
+
+export const RangeOnly: Story = {
+  args: { page: 3, totalPages: 13, range: { totalItems: 312, pageSize: 25 } },
+};
+
+export const EmptyRange: Story = {
+  args: { page: 0, totalPages: 1, range: { totalItems: 0, pageSize: 25 } },
+};
+
+export const CustomRangeFormat: Story = {
+  args: {
+    page: 0,
+    totalPages: 3,
+    range: { totalItems: 60, pageSize: 25 },
+    formatRange: ({ from, to, total }) => `Showing ${from} to ${to} of ${total} visitors`,
+  },
+};

@@ -1,72 +1,68 @@
 "use client";
 
-import React, { createContext, useCallback, useState } from "react";
-import type { ConfirmationFn } from "../hooks/useConfirmation";
+import React, { createContext, useMemo, useState } from "react";
+import type {
+  ConfirmationFn,
+  ConfirmationOptions,
+  ConfirmationRequest,
+  ConfirmationResult,
+} from "../hooks/useConfirmation";
 import { ConfirmDialog } from "../components/ConfirmDialog/ConfirmDialog";
 
-export type ConfirmationState = {
-  open: boolean;
-  title: string;
-  description?: string;
-  intent: "default" | "danger";
-  confirmText: string;
-  cancelText: string;
-  loading: boolean;
-  onClose: () => void;
-  onConfirm: () => void;
-};
+interface OpenConfirmation {
+  /** Changes for every request, so a request that replaces an open one starts fresh. */
+  key: number;
+  request: ConfirmationRequest;
+  settle: (result: ConfirmationResult) => void;
+}
 
 export const ConfirmationContext = createContext<ConfirmationFn | null>(null);
 
 export function ConfirmationProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<ConfirmationState>({
-    open: false,
-    title: "",
-    description: undefined,
-    intent: "default",
-    confirmText: "Confirm",
-    cancelText: "Cancel",
-    loading: false,
-    onClose: () => {},
-    onConfirm: () => {},
-  });
+  const [current, setCurrent] = useState<OpenConfirmation | null>(null);
 
-  const confirm = useCallback<ConfirmationFn>((title, description, options) => {
-    return new Promise((resolve) => {
-      setState({
-        open: true,
-        title,
-        description,
-        intent: options?.intent ?? "default",
-        confirmText: options?.confirmText ?? "Confirm",
-        cancelText: options?.cancelText ?? "Cancel",
-        loading: false,
-        onClose: () => {
-          setState((prev) => ({ ...prev, open: false }));
-          resolve(false);
-        },
-        onConfirm: () => {
-          setState((prev) => ({ ...prev, open: false }));
-          resolve(true);
-        },
+  const confirm = useMemo<ConfirmationFn>(() => {
+    const ask = (request: ConfirmationRequest) =>
+      new Promise<ConfirmationResult>((resolve) => {
+        const settle = (result: ConfirmationResult) => {
+          setCurrent((open) => (open?.settle === settle ? null : open));
+          resolve(result);
+        };
+        setCurrent((open) => ({ key: (open?.key ?? 0) + 1, request, settle }));
       });
-    });
+
+    function confirmWith(request: ConfirmationRequest): Promise<ConfirmationResult>;
+    function confirmWith(
+      title: string,
+      description?: string,
+      options?: ConfirmationOptions,
+    ): Promise<boolean>;
+    function confirmWith(
+      requestOrTitle: ConfirmationRequest | string,
+      description?: string,
+      options?: ConfirmationOptions,
+    ): Promise<ConfirmationResult | boolean> {
+      if (typeof requestOrTitle !== "string") return ask(requestOrTitle);
+      return ask({ ...options, title: requestOrTitle, description }).then(
+        (result) => result.confirmed,
+      );
+    }
+
+    return confirmWith;
   }, []);
 
   return (
     <ConfirmationContext.Provider value={confirm}>
       {children}
-      <ConfirmDialog
-        open={state.open}
-        title={state.title}
-        description={state.description}
-        intent={state.intent}
-        confirmText={state.confirmText}
-        cancelText={state.cancelText}
-        loading={state.loading}
-        onCancel={state.onClose}
-        onConfirm={state.onConfirm}
-      />
+      {current ? (
+        <ConfirmDialog
+          key={current.key}
+          open
+          {...current.request}
+          onCancel={() => current.settle({ confirmed: false })}
+          onConfirm={(input) => current.settle({ confirmed: true, reason: input.reason })}
+        />
+      ) : null}
     </ConfirmationContext.Provider>
   );
 }

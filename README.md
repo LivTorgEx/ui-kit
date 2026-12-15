@@ -15,27 +15,50 @@ The official design system and React component library for the
 
 ## Components
 
-| Component  | Description                                   |
-| ---------- | --------------------------------------------- |
-| `Button`   | Primary, secondary, ghost variants            |
-| `Badge`    | Status/label pills                            |
-| `Card`     | Surface container with header / body / footer |
-| `Input`    | Text input with label, hint, error states    |
-| `Select`   | Dropdown select                               |
-| `DropdownMenu` | Compact selectable menu with optional descriptions |
-| `Tabs`     | Tab bar with optional dropdown tab               |
-| `Alert`    | Info, success, warning, danger banners       |
-| `StatTile` | KPI / metric tile                             |
-| `DataRow`  | Label / value row for detail views           |
-| `Skeleton` | Loading placeholder                           |
-| `Spinner`  | Inline loading spinner                        |
+| Component                                  | Description                                                                                                      |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `Button`                                   | Primary, secondary, ghost variants                                                                               |
+| `Badge`                                    | Status/label pills with an optional decorative icon                                                              |
+| `Card`                                     | Surface container with header / body / footer                                                                    |
+| `Input`                                    | Text input with label, hint, error states                                                                        |
+| `Select`                                   | Dropdown select                                                                                                  |
+| `Autocomplete` / `AutocompleteMultiselect` | Searchable single / multiple choice; async mode loads options per query (`loadOptions`, debounced and abortable) |
+| `DropdownMenu`                             | Compact selectable menu with optional descriptions                                                               |
+| `Tabs`                                     | Tab bar with optional dropdown tab                                                                               |
+| `NavTabs` / `NavTab`                       | Link tabs (one URL per tab) with counts and an overflow menu; current tab by path or `currentId`                 |
+| `Alert`                                    | Info, success, warning, danger banners                                                                           |
+| `StatTile`                                 | KPI / metric tile with trend, comparison, link and loading states                                                |
+| `DataRow`                                  | Label / value row for detail views                                                                               |
+| `Skeleton`                                 | Loading placeholder                                                                                              |
+| `Spinner`                                  | Inline loading spinner                                                                                           |
+| `Table`                                    | Data table; `TableRow href` with `TableRowLink` makes a row a real link                                          |
+| `ProgressBar`                              | Progress bar, or a meter (`semantics="meter"`) with label and value text                                         |
+| `ConfirmDialog` / `useConfirmation`        | Confirmation `alertdialog` with type-to-confirm, reason field, async confirm and error                           |
+| `Toast` / `useToast`                       | Polite toasts; `update(id, options)` replaces a pending toast's content                                          |
+| `FilterChip` / `FilterChipList`            | Removable chips for active filters, with "clear all"                                                             |
+| `BusyRegion`                               | Dims content and sets `aria-busy` while it refetches                                                             |
+| `Timeline` / `TimelineItem`                | Events in order as an ordered list; items take a deep-link `id` and end-aligned `actions`                        |
+| `DateRangeField`                           | Date range with presets and a custom range                                                                       |
+| `CollapsibleSection`                       | Titled section that opens and closes; deep-linkable by `id`                                                      |
+| `CommandDialog`                            | Command menu (`Command*` on cmdk) in a modal `Dialog`; always dark                                               |
+| `Kbd`                                      | Keyboard key for shortcut hints                                                                                  |
+| `useHotkey`                                | Hook: one keyboard shortcut on the document, skipped in text fields by default                                   |
+| `SelectionBar`                             | Sticky bulk-action bar with the selected count in a live region; `stickyOffset` for the `AppShell` top bar       |
+| `ResultList`                               | Per-item outcomes of a bulk action, with "Retry failed"                                                          |
+| `TextareaField`                            | Multi-line field; `autoResize` grows it from `minRows` to `maxRows` lines                                        |
+| `FileInput`                                | Button that opens the native file picker and reports the picked files                                            |
+| `FileDropzone`                             | Region (up to a whole page) that takes dropped and pasted files, with an overlay while dragging                  |
+| `FileDropHint`                             | Slim dashed bar that says how to drop or paste files, with an inline "choose files" picker button                |
+| `AttachmentTile`                           | File card: fixed-ratio preview, upload progress, status message, remove button and actions                       |
+| `Lightbox`                                 | Full-screen image and video viewer with Prev/Next, arrow keys and Fit / Actual size                              |
+| `MediaFrame`                               | Neutral frame around a native video or audio player; a fallback replaces it on error                             |
 
 ## Blocks
 
 Complete domain blocks built from the components above, under `src/blocks/<domain>/`.
 
-| Block                    | Domain | Description                                                        |
-| ------------------------ | ------ | ------------------------------------------------------------------ |
+| Block                    | Domain | Description                                                         |
+| ------------------------ | ------ | ------------------------------------------------------------------- |
 | `GridPreviewPanel`       | grid   | Long/short grid metrics with current vs. after (or estimate) values |
 | `BotActionImpactPreview` | bot    | Expected grid, position, and other changes of a bot action          |
 | `BotActionReviewDialog`  | bot    | Two-step bot action dialog: inputs, then review with market header  |

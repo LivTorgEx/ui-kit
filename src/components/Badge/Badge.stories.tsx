@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { CircleCheck, CircleX, Clock, TriangleAlert } from "lucide-react";
 import { Badge } from "./Badge";
 
 const meta: Meta<typeof Badge> = {
@@ -58,6 +59,26 @@ export const AllVariants: Story = {
       <Badge variant="popular">Most Popular</Badge>
       <Badge variant="long">LONG</Badge>
       <Badge variant="short">SHORT</Badge>
+    </div>
+  ),
+};
+
+/** A decorative icon before the text (`aria-hidden`), so the meaning never rests on color alone. */
+export const WithIcon: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-3">
+      <Badge variant="success" icon={<CircleCheck />}>
+        Active
+      </Badge>
+      <Badge variant="warning" icon={<Clock />}>
+        Pending
+      </Badge>
+      <Badge variant="critical" icon={<CircleX />}>
+        Failed
+      </Badge>
+      <Badge variant="neutral" icon={<TriangleAlert />}>
+        Not verified
+      </Badge>
     </div>
   ),
 };

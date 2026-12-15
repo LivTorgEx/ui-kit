@@ -6,7 +6,10 @@ const meta: Meta<typeof Button> = {
   component: Button,
   tags: ["autodocs"],
   argTypes: {
-    variant: { control: "select", options: ["primary", "secondary", "ghost", "danger", "icon"] },
+    variant: {
+      control: "select",
+      options: ["primary", "secondary", "ghost", "danger", "icon", "link"],
+    },
     size: { control: "select", options: ["sm", "md", "lg"] },
     disabled: { control: "boolean" },
     block: { control: "boolean" },
@@ -22,6 +25,7 @@ export const Secondary: Story = { args: { variant: "secondary", children: "Secon
 export const Ghost: Story = { args: { variant: "ghost", children: "Ghost Button" } };
 export const Danger: Story = { args: { variant: "danger", children: "Danger Button" } };
 export const Icon: Story = { args: { variant: "icon", children: "I" } };
+export const Link: Story = { args: { variant: "link", size: "xs", children: "choose files" } };
 export const Disabled: Story = {
   args: { variant: "primary", children: "Disabled", disabled: true },
 };

@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../utils/cn";
 
-const badgeVariants = cva("rounded-full px-2.5 py-0.5 text-xs", {
+const badgeVariants = cva("whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs", {
   variants: {
     variant: {
       active:
@@ -25,14 +25,20 @@ const badgeVariants = cva("rounded-full px-2.5 py-0.5 text-xs", {
       long: "border font-semibold",
       short: "border font-semibold",
     },
+    withIcon: {
+      true: "inline-flex items-center gap-1",
+      false: "",
+    },
   },
-  defaultVariants: { variant: "neutral" },
+  defaultVariants: { variant: "neutral", withIcon: false },
 });
 
 export type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
 
 export interface BadgeProps {
   variant?: BadgeVariant;
+  /** Decorative icon before the text (`aria-hidden`); the text carries the meaning. */
+  icon?: ReactNode;
   children: ReactNode;
 }
 
@@ -49,9 +55,15 @@ const directionStyles: Partial<Record<BadgeVariant, CSSProperties>> = {
   },
 };
 
-export function Badge({ variant = "neutral", children }: BadgeProps) {
+export function Badge({ variant = "neutral", icon, children }: BadgeProps) {
+  const withIcon = Boolean(icon);
   return (
-    <span className={cn(badgeVariants({ variant }))} style={directionStyles[variant]}>
+    <span className={cn(badgeVariants({ variant, withIcon }))} style={directionStyles[variant]}>
+      {withIcon ? (
+        <span aria-hidden="true" className="flex shrink-0 [&>svg]:h-3 [&>svg]:w-3">
+          {icon}
+        </span>
+      ) : null}
       {children}
     </span>
   );

@@ -27,10 +27,15 @@ export const tableVariants = cva("w-full", {
       auto: "table-auto",
       fixed: "table-fixed",
     },
+    busy: {
+      false: "",
+      true: "[&>tbody]:opacity-60",
+    },
   },
   defaultVariants: {
     density: "default",
     layout: "auto",
+    busy: false,
   },
 });
 
@@ -68,10 +73,72 @@ export const tableRowVariants = cva("", {
       false: "",
       true: "transition-colors hover:bg-gray-900/70",
     },
+    selected: {
+      false: "",
+      true: "bg-emerald-50 dark:bg-emerald-400/10",
+    },
+    linked: {
+      false: "",
+      true: "cursor-pointer",
+    },
   },
+  compoundVariants: [
+    {
+      interactive: true,
+      selected: true,
+      className: "hover:bg-emerald-100 dark:hover:bg-emerald-400/15",
+    },
+  ],
   defaultVariants: {
     density: "default",
     interactive: false,
+    selected: false,
+    linked: false,
+  },
+});
+
+export const tableSortButtonVariants = cva(
+  "group inline-flex max-w-full cursor-pointer select-none items-center gap-1 rounded-sm [text-transform:inherit] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60",
+  {
+    variants: {
+      align: {
+        left: "",
+        center: "",
+        right: "flex-row-reverse",
+      },
+      active: {
+        true: "text-gray-900 dark:text-gray-100",
+        false: "hover:text-gray-900 dark:hover:text-gray-200",
+      },
+    },
+    defaultVariants: {
+      align: "left",
+      active: false,
+    },
+  },
+);
+
+export const tableSortIconVariants = cva("h-3.5 w-3.5 shrink-0 transition-opacity", {
+  variants: {
+    active: {
+      true: "text-emerald-600 dark:text-emerald-400",
+      false: "text-gray-400 opacity-60 group-hover:opacity-100 dark:text-gray-500",
+    },
+  },
+  defaultVariants: {
+    active: false,
+  },
+});
+
+export const tableSkeletonVariants = cva("w-full", {
+  variants: {
+    density: {
+      default: "h-4",
+      compact: "h-3",
+    },
+  },
+  defaultVariants: {
+    density: "default",
   },
 });
 
