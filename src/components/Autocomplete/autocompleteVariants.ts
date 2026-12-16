@@ -18,3 +18,30 @@ export const autocompleteStatusVariants = cva("text-center text-xs empty:p-0", {
     alone: true,
   },
 });
+
+/** Layout of the trigger button; the inline size keeps the button's own layout. */
+export const autocompleteTriggerVariants = cva("", {
+  variants: {
+    size: {
+      inline: "",
+      xs: "",
+      sm: "",
+      md: "",
+      lg: "",
+    },
+  },
+  compoundVariants: [
+    {
+      size: ["xs", "sm", "md", "lg"],
+      className: "w-full justify-between gap-3 text-left",
+    },
+    {
+      // An option hint adds a second line, so the height is a minimum.
+      size: ["xs", "sm", "md", "lg"],
+      className: "h-auto min-h-9",
+    },
+  ],
+  defaultVariants: {
+    size: "md",
+  },
+});

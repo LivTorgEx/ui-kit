@@ -92,7 +92,6 @@ export function AppShell({
               <Button
                 type="button"
                 variant="icon-ghost"
-                size="sm"
                 aria-label={mobileNavLabel}
                 aria-expanded={mobileNavOpen}
                 aria-controls={mobileNavId}

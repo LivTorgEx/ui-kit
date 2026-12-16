@@ -79,7 +79,6 @@ export function ConfirmDialogPanel({
             ref={cancelRef}
             type="button"
             variant="secondary"
-            size="xs"
             disabled={busy}
             onClick={onCancel}
           >
@@ -90,7 +89,6 @@ export function ConfirmDialogPanel({
             type="submit"
             form={formId}
             variant={intent === "danger" ? "danger" : "primary"}
-            size="xs"
             loading={busy}
             disabled={!inputComplete}
           >
@@ -110,7 +108,6 @@ export function ConfirmDialogPanel({
             label={requireText.label}
             value={typedText}
             onChange={(event: ChangeEvent<HTMLInputElement>) => setTypedText(event.target.value)}
-            fieldSize="sm"
             autoComplete="off"
             autoCapitalize="off"
             autoCorrect="off"
@@ -128,7 +125,6 @@ export function ConfirmDialogPanel({
             maxLength={reason.maxLength}
             required={reason.required}
             rows={3}
-            fieldSize="sm"
             readOnly={busy}
           />
         ) : null}

@@ -10,7 +10,6 @@ export function DynamicUiButtonLink<TNode extends DynamicUiNode>({
     <Button
       type="button"
       variant="ghost"
-      size="sm"
       className="justify-start px-0"
       onClick={() => onOpenPage?.(node)}
     >

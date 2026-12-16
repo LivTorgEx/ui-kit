@@ -26,14 +26,7 @@ export type DropdownMenuProps<Value extends string> = {
   contentClassName?: string;
 };
 
-const menuListVariants = cva("flex flex-col", {
-  variants: {
-    itemAppearance: {
-      buttons: "gap-0.5",
-      list: "gap-0",
-    },
-  },
-});
+const menuListVariants = cva("flex flex-col py-1");
 
 export function DropdownMenu<Value extends string>({
   value,
@@ -56,7 +49,7 @@ export function DropdownMenu<Value extends string>({
         sideOffset={0}
         className={cn(menuContentVariants({ size }), contentClassName)}
       >
-        <div className={menuListVariants({ itemAppearance })} role="menu" aria-label={menuLabel}>
+        <div className={menuListVariants()} role="menu" aria-label={menuLabel}>
           {options.map((option) => {
             const selected = option.value === value;
             return (

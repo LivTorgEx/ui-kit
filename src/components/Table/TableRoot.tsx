@@ -13,6 +13,7 @@ import {
 
 export interface TableProps extends ComponentPropsWithoutRef<"table"> {
   containerClassName?: string;
+  /** `dense` keeps the default look with tighter rows (single-line rows are 32px), for terminal panels. */
   density?: TableDensity;
   layout?: TableLayout;
   /**

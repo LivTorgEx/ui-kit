@@ -82,7 +82,7 @@ export function NavTabs({
   }));
 
   const moreButton = (
-    <Button type="button" variant="tab" size={size} rounded="none" className={navTabVariants()}>
+    <Button type="button" variant="tab" size={size} className={navTabVariants()}>
       {moreLabel}
       <ChevronDown aria-hidden="true" className="h-3 w-3" />
     </Button>

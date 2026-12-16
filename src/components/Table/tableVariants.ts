@@ -4,6 +4,7 @@ export const tableContainerVariants = cva("", {
   variants: {
     density: {
       default: "",
+      dense: "",
       compact: "border-y border-gray-300 dark:border-gray-700",
     },
     stickyHeaders: {
@@ -21,6 +22,7 @@ export const tableVariants = cva("w-full", {
   variants: {
     density: {
       default: "min-w-[760px] text-left text-sm",
+      dense: "min-w-[760px] text-left text-sm",
       compact: "min-w-[680px] border-collapse text-left text-xs",
     },
     layout: {
@@ -43,6 +45,7 @@ export const tableHeadVariants = cva("", {
   variants: {
     density: {
       default: "[&_th]:border-b [&_th]:border-gray-200 dark:[&_th]:border-gray-700",
+      dense: "[&_th]:border-b [&_th]:border-gray-200 dark:[&_th]:border-gray-700",
       compact: "[&_th]:border-b [&_th]:border-gray-300 dark:[&_th]:border-gray-700",
     },
   },
@@ -55,6 +58,7 @@ export const tableBodyVariants = cva("", {
   variants: {
     density: {
       default: "divide-y divide-gray-800/70",
+      dense: "divide-y divide-gray-800/70",
       compact: "divide-y divide-gray-300 text-gray-800 dark:divide-gray-700 dark:text-gray-200",
     },
   },
@@ -67,6 +71,7 @@ export const tableRowVariants = cva("", {
   variants: {
     density: {
       default: "",
+      dense: "",
       compact: "text-gray-800 dark:text-gray-200",
     },
     interactive: {
@@ -134,6 +139,7 @@ export const tableSkeletonVariants = cva("w-full", {
   variants: {
     density: {
       default: "h-4",
+      dense: "h-3",
       compact: "h-3",
     },
   },
@@ -168,6 +174,7 @@ export const tableHeaderCellVariants = cva("", {
   variants: {
     density: {
       default: "py-3 text-xs font-medium uppercase tracking-[0.1em] text-gray-600",
+      dense: "py-2 text-xs font-medium uppercase tracking-[0.1em] text-gray-600",
       compact:
         "py-3 text-xs font-normal normal-case tracking-normal text-gray-500 dark:text-gray-400",
     },
@@ -189,6 +196,7 @@ export const tableCellVariants = cva("", {
   variants: {
     density: {
       default: "py-3",
+      dense: "py-1.5",
       compact: "py-4",
     },
     ...tableCellBaseVariants,

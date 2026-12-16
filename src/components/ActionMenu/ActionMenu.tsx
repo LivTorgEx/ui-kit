@@ -203,7 +203,6 @@ export function ActionMenu({
     <Button
       type="button"
       variant="icon-ghost"
-      size="xs"
       aria-label={label}
       onClick={(event: MouseEvent<HTMLButtonElement>) => event.stopPropagation()}
     >
@@ -221,7 +220,7 @@ export function ActionMenu({
         aria-label={label}
         aria-orientation="vertical"
         align={align}
-        className={cn(menuContentVariants({ size }), "py-1")}
+        className={cn(menuContentVariants({ size }), "flex flex-col py-1")}
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           if (event.currentTarget instanceof HTMLElement) {

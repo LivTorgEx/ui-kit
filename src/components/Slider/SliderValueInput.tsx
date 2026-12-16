@@ -35,7 +35,7 @@ export function SliderValueInput({
   const [draft, setDraft] = useState<string | null>(null);
 
   return (
-    <InputGroup size="xs" variant="trading" className="w-20 shrink-0">
+    <InputGroup variant="trading" className="w-20 shrink-0">
       <TextField
         type="number"
         inputMode="decimal"
@@ -61,11 +61,7 @@ export function SliderValueInput({
         }}
         onBlur={() => setDraft(null)}
       />
-      {suffix != null ? (
-        <InputGroupAddon position="end" size="xs">
-          {suffix}
-        </InputGroupAddon>
-      ) : null}
+      {suffix != null ? <InputGroupAddon position="end">{suffix}</InputGroupAddon> : null}
     </InputGroup>
   );
 }

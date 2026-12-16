@@ -28,7 +28,6 @@ export function TableColumnSettings({
         <Button
           type="button"
           variant="icon-ghost"
-          size="xs"
           aria-label="Column settings"
           title="Column settings"
           aria-haspopup="dialog"

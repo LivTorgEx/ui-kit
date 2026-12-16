@@ -155,7 +155,6 @@ export function AttachmentTile({
             <Button
               type="button"
               variant="icon"
-              size="xs"
               aria-label={removeLabel ?? `Remove ${name}`}
               onClick={onRemove}
             >

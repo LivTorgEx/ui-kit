@@ -72,7 +72,7 @@ export function SelectionBar({
         {countText}
       </p>
       {visible && selectAllMatching && selectAllMatching.count > count ? (
-        <Button type="button" variant="ghost" size="xs" onClick={selectAllMatching.onSelect}>
+        <Button type="button" variant="ghost" onClick={selectAllMatching.onSelect}>
           Select all {numberFormat.format(selectAllMatching.count)} matching
         </Button>
       ) : null}
@@ -84,7 +84,7 @@ export function SelectionBar({
       {visible ? (
         <div className={selectionBarActionsVariants()}>
           {actions}
-          <Button type="button" variant="ghost" size="xs" onClick={onClear}>
+          <Button type="button" variant="ghost" onClick={onClear}>
             {clearLabel}
           </Button>
         </div>

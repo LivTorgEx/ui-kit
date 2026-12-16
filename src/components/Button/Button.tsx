@@ -21,7 +21,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export function Button({
   variant = "primary",
   size = "md",
-  rounded = "md",
+  rounded = "none",
   block = false,
   className,
   children,

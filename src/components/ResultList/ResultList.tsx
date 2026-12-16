@@ -102,7 +102,7 @@ export function ResultList({
           })}
         </p>
         {onRetryFailed && counts.has("failed") ? (
-          <Button type="button" variant="secondary" size="xs" onClick={onRetryFailed}>
+          <Button type="button" variant="secondary" onClick={onRetryFailed}>
             {retryLabel}
           </Button>
         ) : null}

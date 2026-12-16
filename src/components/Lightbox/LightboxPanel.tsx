@@ -144,7 +144,6 @@ export function LightboxPanel({
               <Button
                 type="button"
                 variant="icon"
-                size="sm"
                 aria-label="Previous"
                 aria-disabled={atStart || undefined}
                 className={lightboxNavButtonVariants()}
@@ -155,7 +154,6 @@ export function LightboxPanel({
               <Button
                 type="button"
                 variant="icon"
-                size="sm"
                 aria-label="Next"
                 aria-disabled={atEnd || undefined}
                 className={lightboxNavButtonVariants()}
@@ -166,13 +164,7 @@ export function LightboxPanel({
             </div>
           ) : null}
           {item?.zoomable ? (
-            <GroupButton
-              options={ZOOM_OPTIONS}
-              value={zoom}
-              onChange={setZoom}
-              ariaLabel="Zoom"
-              size="xs"
-            />
+            <GroupButton options={ZOOM_OPTIONS} value={zoom} onChange={setZoom} ariaLabel="Zoom" />
           ) : null}
           <div className={lightboxFooterVariants()}>{footer}</div>
           {actions ? <div className={lightboxActionsVariants()}>{actions}</div> : null}

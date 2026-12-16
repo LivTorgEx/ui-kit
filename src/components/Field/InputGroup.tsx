@@ -13,13 +13,13 @@ const inputGroupVariants = cva(
     variants: {
       size: {
         xs: "h-9",
-        sm: "h-10",
-        md: "h-12",
+        sm: "h-9",
+        md: "h-9",
       },
       variant: {
-        default: "rounded-md border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-900",
+        default: "rounded-none border-gray-700 bg-[#0b0d0f]",
         trading:
-          "rounded border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-950 dark:focus-within:border-gray-500",
+          "rounded-none border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-950 dark:focus-within:border-gray-500",
       },
       invalid: {
         true: "border-rose-400 focus-within:border-rose-400",
@@ -27,7 +27,7 @@ const inputGroupVariants = cva(
       },
     },
     defaultVariants: {
-      size: "sm",
+      size: "md",
       variant: "default",
       invalid: false,
     },
@@ -43,7 +43,7 @@ export interface InputGroupProps extends ComponentPropsWithoutRef<"div"> {
 }
 
 export function InputGroup({
-  size = "sm",
+  size = "md",
   variant = "default",
   invalid = false,
   className,

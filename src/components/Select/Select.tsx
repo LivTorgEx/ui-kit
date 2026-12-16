@@ -1,5 +1,6 @@
 import type { SelectHTMLAttributes } from "react";
 import { cn } from "../../utils/cn";
+import { SelectControl } from "./SelectControl";
 
 export interface SelectOption {
   value: string;
@@ -7,7 +8,14 @@ export interface SelectOption {
   disabled?: boolean;
 }
 
-export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
+/**
+ * A kit option list over a hidden native select (see `SelectControl`): `name`, `value`,
+ * `defaultValue`, `required`, `onChange` and `onBlur` work as on a native select. One value only.
+ */
+export interface SelectProps extends Omit<
+  SelectHTMLAttributes<HTMLSelectElement>,
+  "multiple" | "size"
+> {
   label?: string;
   options: SelectOption[];
   error?: boolean;
@@ -26,10 +34,12 @@ export function Select({
   ...props
 }: SelectProps) {
   const selectId = id ?? label?.toLowerCase().replace(/\s+/g, "-");
+  const labelId = label && selectId ? `${selectId}-label` : undefined;
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
         <label
+          id={labelId}
           htmlFor={selectId}
           className={cn(
             "text-sm font-medium",
@@ -39,25 +49,21 @@ export function Select({
           {label}
         </label>
       )}
-      <select
+      <SelectControl
         id={selectId}
-        {...props}
-        className={cn(
-          "w-full cursor-pointer rounded-md border bg-white px-3 py-2.5 text-sm text-gray-900 transition-all focus:outline-none focus:ring-2 dark:bg-gray-800 dark:text-white",
+        labelId={labelId}
+        triggerClassName={cn(
+          "h-9 w-full rounded-none border bg-[#0b0d0f] px-2.5 py-0 text-sm text-gray-100 transition-all focus:outline-none focus:ring-2",
           error
             ? "border-rose-400 focus:border-rose-400 focus:ring-rose-400/20"
-            : "border-gray-300 focus:border-emerald-400 focus:ring-emerald-400/20 dark:border-gray-700",
+            : "border-gray-700 focus:border-emerald-400 focus:ring-emerald-400/20",
           variant === "compact" &&
-            "w-auto min-w-0 border-transparent bg-transparent px-0 py-0 dark:bg-transparent focus:ring-0",
+            "w-auto min-w-0 border-transparent bg-transparent px-0 dark:bg-transparent focus:ring-0",
           className,
         )}
-      >
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value} disabled={opt.disabled}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
+        options={options}
+        {...props}
+      />
       {helperText && (
         <p className={cn("text-xs", error ? "text-rose-400" : "text-gray-500 dark:text-gray-400")}>
           {helperText}

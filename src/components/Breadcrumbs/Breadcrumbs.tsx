@@ -6,7 +6,7 @@ import { ChevronRight } from "lucide-react";
 import { useLinkComponent } from "../../hooks/useLinkComponent";
 import { InjectedLink } from "../Link/InjectedLink";
 
-const breadcrumbItemVariants = cva("block max-w-64 truncate rounded-sm", {
+const breadcrumbItemVariants = cva("block max-w-64 truncate", {
   variants: {
     kind: {
       link: "text-gray-500 transition-colors hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 dark:text-gray-400 dark:hover:text-gray-100",

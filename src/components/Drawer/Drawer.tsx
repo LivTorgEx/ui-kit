@@ -97,7 +97,7 @@ export function Drawer({
         {title !== undefined && (
           <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-gray-950">
             <div className="min-w-0 flex-1">{title}</div>
-            <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close drawer">
+            <Button variant="ghost" onClick={onClose} aria-label="Close drawer">
               <CloseIcon />
             </Button>
           </div>

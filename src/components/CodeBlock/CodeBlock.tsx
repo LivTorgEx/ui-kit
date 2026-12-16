@@ -86,7 +86,6 @@ export function CodeBlock({
           <Button
             type="button"
             variant="icon-ghost"
-            size="xs"
             aria-label={wrapLabel}
             aria-pressed={wrapped}
             title={wrapLabel}

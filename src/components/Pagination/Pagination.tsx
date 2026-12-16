@@ -121,7 +121,6 @@ export function Pagination({
     <>
       <Button
         variant="icon-ghost"
-        size="xs"
         onClick={() => onPageChange(0)}
         disabled={isFirst}
         aria-label="First page"
@@ -131,7 +130,6 @@ export function Pagination({
       </Button>
       <Button
         variant="icon-ghost"
-        size="xs"
         onClick={() => onPageChange(Math.max(0, clamped - 1))}
         disabled={isFirst}
         aria-label={previousLabel}
@@ -153,11 +151,10 @@ export function Pagination({
           ) : null}
           <Button
             variant={pageNumber === clamped ? "choice-selected" : "icon-ghost"}
-            size="xs"
             onClick={() => onPageChange(pageNumber)}
             aria-label={`Page ${pageNumber + 1}`}
             aria-current={pageNumber === clamped ? "page" : undefined}
-            className="h-7 min-w-7 px-1.5 tabular-nums"
+            className="w-auto min-w-9 px-1.5 tabular-nums"
           >
             {pageNumber + 1}
           </Button>
@@ -165,7 +162,6 @@ export function Pagination({
       ))}
       <Button
         variant="icon-ghost"
-        size="xs"
         onClick={() => onPageChange(Math.min(safeTotal - 1, clamped + 1))}
         disabled={isLast}
         aria-label={nextLabel}
@@ -175,7 +171,6 @@ export function Pagination({
       </Button>
       <Button
         variant="icon-ghost"
-        size="xs"
         onClick={() => onPageChange(safeTotal - 1)}
         disabled={isLast}
         aria-label="Last page"
@@ -214,7 +209,6 @@ export function Pagination({
                   {pageSizeControl.label ?? "Rows per page"}
                 </Text>
                 <SelectField
-                  fieldSize="xs"
                   aria-labelledby={pageSizeLabelId}
                   value={pageSizeControl.value}
                   onChange={(event) => pageSizeControl.onChange(Number(event.target.value))}

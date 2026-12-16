@@ -28,8 +28,6 @@ export function ActionButtonGroup({
         <Button
           key={option.key}
           type="button"
-          size="xs"
-          rounded="none"
           variant="choice"
           className="w-full min-w-0 whitespace-nowrap px-1 !text-[11px] !leading-4"
           disabled={option.disabled}

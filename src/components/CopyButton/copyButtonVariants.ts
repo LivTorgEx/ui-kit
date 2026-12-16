@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 export const copyButtonVariants = cva(
-  "inline-flex min-w-0 max-w-full cursor-pointer items-center rounded-md text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white",
+  "inline-flex min-w-0 max-w-full cursor-pointer items-center rounded-none text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white",
   {
     variants: {
       size: {
@@ -14,8 +14,8 @@ export const copyButtonVariants = cva(
       },
     },
     compoundVariants: [
-      { withValue: false, size: "xs", className: "h-7 w-7" },
-      { withValue: false, size: "sm", className: "h-9 w-9" },
+      // The icon-only button is the 36px control at every size.
+      { withValue: false, className: "h-9 w-9" },
     ],
     defaultVariants: {
       size: "xs",

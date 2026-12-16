@@ -297,7 +297,6 @@ export function Dialog({
           </div>
           <Button
             type="button"
-            size="sm"
             variant="icon-ghost"
             aria-label="Close dialog"
             onClick={() => onOpenChange(false)}

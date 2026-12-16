@@ -17,6 +17,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../Popover/Popover";
 import { Text } from "../Text/Text";
 import { cn } from "../../utils/cn";
 import { AutocompleteStatus } from "./AutocompleteStatus";
+import { autocompleteTriggerVariants } from "./autocompleteVariants";
 import { ASYNC_OPTIONS_DEFAULTS, defaultMinCharsText, useAsyncOptions } from "./useAsyncOptions";
 
 export type AutocompleteSelectOption<V extends string | number> = {
@@ -99,7 +100,7 @@ export function Autocomplete<V extends string | number>({
   endIcon,
   triggerContent,
   triggerVariant,
-  triggerSize = "sm",
+  triggerSize = "md",
   triggerRounded,
   className,
   disabled = false,
@@ -151,12 +152,10 @@ export function Autocomplete<V extends string | number>({
             role="combobox"
             aria-expanded={open}
             disabled={disabled}
-            variant={triggerVariant ?? (variant === "compact" ? "ghost" : "secondary")}
+            variant={triggerVariant ?? (variant === "compact" ? "ghost" : "field")}
             size={triggerSize}
             rounded={triggerRounded}
-            className={
-              triggerSize === "inline" ? undefined : "w-full justify-between gap-3 text-left"
-            }
+            className={autocompleteTriggerVariants({ size: triggerSize })}
           >
             {triggerContent ?? (
               <>

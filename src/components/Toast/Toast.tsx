@@ -151,7 +151,6 @@ export function Toast({
             <Button
               type="button"
               variant="secondary"
-              size="xs"
               onClick={() => {
                 action.onAction();
                 onDismiss(id);
@@ -166,7 +165,6 @@ export function Toast({
         ref={dismissRef}
         type="button"
         variant="icon-ghost"
-        size="xs"
         aria-label={dismissLabel}
         title={dismissLabel}
         onClick={() => onDismiss(id)}

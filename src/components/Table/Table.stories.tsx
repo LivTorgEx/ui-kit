@@ -54,7 +54,7 @@ const meta: Meta<typeof Table> = {
   component: Table,
   tags: ["autodocs"],
   argTypes: {
-    density: { control: "select", options: ["default", "compact"] },
+    density: { control: "select", options: ["default", "dense", "compact"] },
     layout: { control: "select", options: ["auto", "fixed"] },
     busy: { control: "boolean" },
   },
@@ -311,6 +311,12 @@ export const Loading: Story = {
       </TableBody>
     </Table>
   ),
+};
+
+/** `dense`: the default look with tighter rows, for terminal panels. */
+export const Dense: Story = {
+  ...Default,
+  args: { density: "dense" },
 };
 
 export const LoadingCompact: Story = {

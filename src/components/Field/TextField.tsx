@@ -13,6 +13,8 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   hint?: string;
   fieldSize?: FieldSize;
   variant?: FieldVariant;
+  /** Monospace text, for expressions, codes and identifiers. */
+  monospace?: boolean;
 }
 
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
@@ -23,6 +25,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
       hint,
       fieldSize,
       variant,
+      monospace = false,
       id,
       "aria-describedby": ariaDescribedBy,
       "aria-invalid": ariaInvalid,
@@ -59,6 +62,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
             variant: resolvedVariant,
             inputGroup: inInputGroup,
             numeric: inInputGroup && props.type === "number",
+            monospace,
             verificationCode:
               props.autoComplete === "one-time-code" && props.inputMode === "numeric",
           })}

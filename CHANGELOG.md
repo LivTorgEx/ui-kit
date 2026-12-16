@@ -83,6 +83,25 @@ once tagged releases begin.
 
 ### Changed
 
+- One control standard, the Trade page control: single-line controls are 36px (`h-9`,
+  `text-sm`, no vertical padding) with square corners. `xs`, `sm`, `md` and `lg` render the same
+  for `TextField`, `PasswordField`, `SelectField`, `Select` (also `compact`), `Input`,
+  `InputGroup` / `InputGroupAddon`, `DateRangeField`, `Autocomplete`, `Pagination` and icon-only
+  `CopyButton`. `Button` / `LoadingButton` and `GroupButton` default to `md` (36px; `lg` is the
+  same) and keep two dense sizes for toolbars and panel tabs: `sm` 32px (`h-8`, icon `h-8 w-8`)
+  and `xs` 28px (`h-7`, icon `h-7 w-7`), both `text-xs`. `Tab`, `TabDropdown` and `NavTabs`
+  keep their `sm` default (32px). `AutocompleteMultiselect` and `Autocomplete` are at
+  least 36px (chips and option hints wrap). Fields, input groups and the date range,
+  autocomplete and multiselect triggers use the Trade field look: square, `#0b0d0f`, gray-700
+  border, emerald focus. `Button` `rounded` defaults to `none`; new `Button` variant `field`.
+  Textareas, `inline` buttons, `link` buttons and `text` buttons at `xs` keep their own height
+  (inline text).
+- `Button` `block`: `text-sm` by default, so clickable rows and cells use the kit text size.
+- `TextField`: `monospace` prop (as on `TextareaField`), for expressions, codes and identifiers.
+- `Table` `density="dense"`: the default look with tighter rows (cells `py-1.5`, headers
+  `py-2`), so single-line rows are 32px. For terminal panels.
+- `SelectField` / `Select`: open a kit option list (a custom listbox over a hidden native select
+  that keeps the form contract); the `multiple` and `size` props are removed.
 - `Dialog`: `role` (`dialog` or `alertdialog`), `ariaDescribedBy`, `initialFocusRef` and
   `restoreFocus`; a backdrop click closes the dialog only when the press also started on the
   backdrop; `fullScreen="always"` now fills the viewport height from `sm` up too.

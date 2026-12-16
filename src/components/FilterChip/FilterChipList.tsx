@@ -54,7 +54,6 @@ export function FilterChipList({
           <Button
             type="button"
             variant="ghost"
-            size="xs"
             onClick={() => {
               // The chips and this button leave the list, so focus moves to the list first.
               rootRef.current?.focus();

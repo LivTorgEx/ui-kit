@@ -20,7 +20,6 @@ export function Tab({ children, selected, size = "sm", ...props }: TabProps) {
       aria-selected={selected}
       variant="ghost"
       size={size}
-      rounded="none"
       className={getTabClassName(selected)}
     >
       {children}

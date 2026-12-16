@@ -47,7 +47,7 @@ export function LoadingButton({
   loading,
   variant = "primary",
   size = "md",
-  rounded = "md",
+  rounded,
   disabled,
   children,
   className,

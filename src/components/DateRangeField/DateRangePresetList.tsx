@@ -17,7 +17,6 @@ export interface DateRangePresetListProps<O extends DateRangePresetOption> {
   onSelect: (option: O) => void;
   ariaLabel?: string;
   ariaLabelledBy?: string;
-  size: "default" | "compact";
 }
 
 const OPTION_SELECTOR = '[role="option"]';
@@ -33,7 +32,6 @@ export function DateRangePresetList<O extends DateRangePresetOption>({
   onSelect,
   ariaLabel,
   ariaLabelledBy,
-  size,
 }: DateRangePresetListProps<O>) {
   const selectedIndex = options.findIndex((option) => option.id === selectedId);
   const tabStopIndex = selectedIndex < 0 ? 0 : selectedIndex;
@@ -82,7 +80,7 @@ export function DateRangePresetList<O extends DateRangePresetOption>({
             role="option"
             aria-selected={selected}
             tabIndex={index === tabStopIndex ? 0 : -1}
-            className={menuOptionVariants({ size, itemAppearance: "list", selected })}
+            className={menuOptionVariants({ itemAppearance: "list", selected })}
             onClick={() => onSelect(option)}
           >
             <span className="min-w-0 truncate">{option.label}</span>

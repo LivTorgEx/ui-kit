@@ -4,7 +4,7 @@ import { useId, useState, type ReactNode } from "react";
 import { CalendarDays, ChevronDown } from "lucide-react";
 import { useNow } from "../../hooks/useNow";
 import { cn } from "../../utils/cn";
-import { Button, type ButtonSize } from "../Button/Button";
+import { Button } from "../Button/Button";
 import { menuContentVariants } from "../DropdownMenu/menuVariants";
 import { FieldWrapper } from "../Field/FieldWrapper";
 import type { FieldSize } from "../Field/_base";
@@ -70,13 +70,6 @@ interface PresetOption<Id extends string> {
   resolve: (now: Date) => DateRange;
 }
 
-const buttonSizes: Record<FieldSize, ButtonSize> = { md: "md", sm: "sm", xs: "xs" };
-const listSizes: Record<FieldSize, "default" | "compact"> = {
-  md: "default",
-  sm: "compact",
-  xs: "compact",
-};
-
 /**
  * Date range picker: a button that opens a popover with a preset `listbox` and, with
  * `allowCustom`, From and To date inputs. The button shows the preset name, or the dates of a
@@ -97,7 +90,7 @@ export function DateRangeField<P extends string = never>({
   timeZone = "UTC",
   label,
   ariaLabel = "Date range",
-  fieldSize = "sm",
+  fieldSize = "md",
   disabled = false,
   presetLabels,
   locale = "en",
@@ -169,8 +162,7 @@ export function DateRangeField<P extends string = never>({
         <PopoverTrigger asChild>
           <Button
             type="button"
-            variant="secondary"
-            size={buttonSizes[fieldSize]}
+            variant="field"
             disabled={disabled}
             aria-labelledby={`${hasLabel ? labelId : nameId} ${valueTextId}`}
             className="max-w-full gap-2"
@@ -186,10 +178,7 @@ export function DateRangeField<P extends string = never>({
           align="start"
           aria-labelledby={hasLabel ? labelId : undefined}
           aria-label={hasLabel ? undefined : ariaLabel}
-          className={cn(
-            menuContentVariants({ size: listSizes[fieldSize] }),
-            dateRangePopoverVariants(),
-          )}
+          className={cn(menuContentVariants(), dateRangePopoverVariants())}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             if (event.currentTarget instanceof HTMLElement) focusInitial(event.currentTarget);
@@ -201,7 +190,6 @@ export function DateRangeField<P extends string = never>({
               selectedId={value.preset}
               ariaLabelledBy={hasLabel ? labelId : undefined}
               ariaLabel={hasLabel ? undefined : ariaLabel}
-              size={listSizes[fieldSize]}
               onSelect={(option) => {
                 onChange({ preset: option.id, ...option.resolve(new Date()) });
                 setOpen(false);

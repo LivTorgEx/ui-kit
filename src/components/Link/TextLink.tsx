@@ -5,7 +5,7 @@ import { useLinkComponent, type LinkComponentProps } from "../../hooks/useLinkCo
 import { InjectedLink } from "./InjectedLink";
 
 const textLinkVariants = cva(
-  "rounded-sm underline-offset-2 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60",
+  "underline-offset-2 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60",
   {
     variants: {
       tone: {

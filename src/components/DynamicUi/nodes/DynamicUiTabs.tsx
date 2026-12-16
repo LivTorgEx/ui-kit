@@ -26,7 +26,6 @@ export function DynamicUiTabs<TNode extends DynamicUiNode>({
         }))}
         value={selectedNode?.id ?? childNodes[0].id}
         onChange={setSelectedNodeId}
-        size="md"
         controlClassName={
           childNodes.length === 1 ? "w-full [&>button]:w-1/3 [&>button]:flex-none" : "w-full"
         }

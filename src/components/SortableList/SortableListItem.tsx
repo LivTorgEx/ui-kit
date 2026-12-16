@@ -36,7 +36,6 @@ export function SortableListItem({
         <Button
           type="button"
           variant="icon-ghost"
-          size="xs"
           aria-label={`Reorder ${label}`}
           className="cursor-grab active:cursor-grabbing"
         >

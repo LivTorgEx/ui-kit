@@ -2,16 +2,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../utils/cn";
 
 export const fieldControlVariants = cva(
-  "w-full rounded-md border border-gray-700 bg-gray-800 text-white placeholder:text-gray-400 transition-colors focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-50",
+  "w-full rounded-none border border-gray-700 bg-gray-800 text-white placeholder:text-gray-400 transition-colors focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-50",
   {
     variants: {
+      // One control standard: every size is the 36px Trade field.
       fieldSize: {
-        md: "px-4 py-3",
-        sm: "px-3 py-2.5 text-sm",
-        xs: "px-2 py-1 text-xs",
+        md: "px-2.5 py-0 text-sm",
+        sm: "px-2.5 py-0 text-sm",
+        xs: "px-2.5 py-0 text-sm",
       },
       variant: {
-        default: "",
+        // The Trade page field: square, near-black, gray-700 border.
+        default: "rounded-none bg-[#0b0d0f] text-gray-100",
         trading:
           "rounded-none border-gray-300 bg-white text-gray-900 placeholder:text-gray-500 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500",
       },
@@ -47,19 +49,14 @@ export const fieldControlVariants = cva(
     },
     compoundVariants: [
       {
-        variant: "trading",
-        fieldSize: "md",
-        className: "px-3 py-2",
+        // A fixed height, so a global `font: inherit` cannot change it.
+        control: ["input", "select"],
+        inputGroup: false,
+        className: "h-9",
       },
       {
-        variant: "trading",
-        fieldSize: "sm",
-        className: "px-2 py-1.5 text-sm",
-      },
-      {
-        variant: "trading",
-        fieldSize: "xs",
-        className: "px-1.5 py-1 text-xs",
+        control: "textarea",
+        className: "py-2",
       },
       {
         inputGroup: true,

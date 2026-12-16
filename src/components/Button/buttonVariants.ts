@@ -13,6 +13,9 @@ export const buttonVariants = cva(
           "text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white",
         text: "bg-transparent text-gray-400 hover:bg-transparent hover:text-gray-100 focus-visible:ring-1 focus-visible:ring-teal-500",
         link: "bg-transparent text-teal-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 dark:text-teal-300 dark:hover:text-teal-200",
+        // The Trade field look, for buttons that open a value picker.
+        field:
+          "border border-gray-700 bg-[#0b0d0f] text-gray-100 hover:border-gray-500 focus-visible:border-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/20",
         danger: "border border-transparent bg-rose-400 text-white hover:bg-rose-300",
         icon: "border border-gray-300 bg-white text-gray-700 hover:border-gray-500 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-gray-500 dark:hover:bg-gray-700",
         "icon-ghost":
@@ -28,64 +31,66 @@ export const buttonVariants = cva(
         "tab-pill-selected":
           "bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-teal-900/40 dark:text-teal-400 dark:hover:bg-teal-900/60 dark:hover:text-teal-300",
       },
+      // md is the 36px Trade control (the default); xs and sm are the dense terminal sizes for
+      // toolbars and panel tabs. `inline`, `link` and `text` at `xs` sit in text.
       size: {
-        xs: "px-2 py-1 text-xs leading-4",
+        xs: "h-7 px-2.5 py-0 text-xs",
         inline:
           "h-auto w-full min-w-0 justify-start gap-0 overflow-hidden p-0 font-mono text-[11px] font-normal uppercase leading-none tracking-[0.08em] text-ellipsis whitespace-nowrap",
-        sm: "px-4 py-1.5 text-xs",
-        md: "px-6 py-2.5 text-sm",
-        lg: "px-8 py-3.5 text-base",
+        sm: "h-8 px-3 py-0 text-xs",
+        md: "h-9 px-4 py-0 text-sm",
+        lg: "h-9 px-4 py-0 text-sm",
       },
       rounded: {
         md: "rounded-md",
         none: "rounded-none",
       },
       block: {
-        true: "flex w-full flex-col items-stretch text-left font-normal",
+        true: "flex w-full flex-col items-stretch text-left text-sm font-normal",
         false: "inline-flex items-center justify-center font-semibold",
       },
     },
     compoundVariants: [
       {
         variant: ["icon", "icon-ghost"],
-        size: "xs",
+        size: ["md", "lg"],
         block: false,
-        className: "h-7 w-7 p-0 text-xs",
+        className: "w-9 p-0",
       },
       {
         variant: ["icon", "icon-ghost"],
         size: "sm",
         block: false,
-        className: "h-9 w-9 p-0 text-xs",
+        className: "w-8 p-0",
       },
       {
         variant: ["icon", "icon-ghost"],
-        size: "md",
+        size: "xs",
         block: false,
-        className: "h-9 w-9 p-0 text-sm",
+        className: "w-7 p-0",
       },
       {
-        variant: ["icon", "icon-ghost"],
-        size: "lg",
+        // A field-like trigger (date range, autocomplete): the field's padding and weight.
+        variant: "field",
         block: false,
-        className: "h-10 w-10 p-0 text-base",
+        className: "px-2.5 font-normal",
       },
       {
         variant: "text",
         size: "xs",
         block: false,
-        className: "h-auto w-fit justify-start gap-1 p-0 text-xs font-normal",
+        className: "h-auto w-fit justify-start gap-1 p-0 font-normal",
       },
       {
         variant: "link",
         block: false,
-        className: "h-auto w-fit gap-1 rounded-sm p-0 font-medium",
+        className: "h-auto w-fit gap-1 p-0 font-medium",
       },
     ],
     defaultVariants: {
       variant: "primary",
       size: "md",
-      rounded: "md",
+      rounded: "none",
       block: false,
     },
   },

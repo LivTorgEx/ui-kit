@@ -19,18 +19,25 @@ export const menuOptionVariants = cva(
   "group flex w-full cursor-pointer items-center justify-between gap-3 text-left outline-none transition-colors duration-100 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-emerald-400/60",
   {
     variants: {
+      // A row is the 36px control height; its text lines up with the trigger's.
       size: {
-        default: "min-h-10 px-2.5 py-2 text-sm",
-        compact: "min-h-9 px-2 py-1 text-xs",
+        default: "min-h-9 px-2.5 py-1.5 text-sm leading-5",
+        compact: "min-h-8 px-2 py-1 text-xs",
       },
       itemAppearance: {
-        buttons: "rounded-sm",
+        buttons: "rounded-none",
         list: "rounded-none",
       },
       selected: {
-        true: "bg-emerald-500/10 text-white",
-        false: "text-gray-300 hover:bg-gray-800/70 hover:text-white focus-visible:bg-gray-800/70",
+        true: "bg-emerald-500/10 font-medium text-emerald-200 hover:bg-emerald-500/15 focus-visible:bg-emerald-500/15",
+        false:
+          "text-gray-300 hover:bg-gray-800 hover:text-white focus-visible:bg-gray-800 focus-visible:text-white",
       },
+    },
+    defaultVariants: {
+      size: "default",
+      itemAppearance: "list",
+      selected: false,
     },
   },
 );

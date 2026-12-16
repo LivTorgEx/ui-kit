@@ -35,12 +35,12 @@ export function Input({
         id={inputId}
         {...props}
         className={cn(
-          "w-full rounded-md border bg-white px-3 py-2.5 text-sm text-gray-900 transition-all placeholder:text-gray-400 focus:outline-none focus:ring-2 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400",
+          "h-9 w-full rounded-none border bg-[#0b0d0f] px-2.5 py-0 text-sm text-gray-100 transition-all placeholder:text-gray-400 focus:outline-none focus:ring-2",
           error
             ? "border-rose-400 focus:border-rose-400 focus:ring-rose-400/20"
-            : "border-gray-300 focus:border-emerald-400 focus:ring-emerald-400/20 dark:border-gray-700",
+            : "border-gray-700 focus:border-emerald-400 focus:ring-emerald-400/20",
           variant === "range" &&
-            "appearance-none border-0 bg-transparent px-0 py-1.5 accent-emerald-400 focus:ring-0 dark:bg-transparent",
+            "h-auto appearance-none border-0 bg-transparent px-0 py-1.5 accent-emerald-400 focus:ring-0 dark:bg-transparent",
           className,
         )}
       />

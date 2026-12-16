@@ -66,7 +66,6 @@ export function BotActionReviewDialog({
           <Button
             type="button"
             variant="ghost"
-            size="xs"
             disabled={pending}
             onClick={() => (reviewing ? onBack() : onOpenChange(false))}
           >
@@ -74,7 +73,6 @@ export function BotActionReviewDialog({
           </Button>
           <Button
             type="button"
-            size="xs"
             disabled={pending || (reviewing ? !canConfirm : !canReview)}
             onClick={reviewing ? onConfirm : onReview}
           >

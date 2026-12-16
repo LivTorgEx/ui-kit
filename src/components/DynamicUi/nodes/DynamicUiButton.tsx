@@ -10,7 +10,6 @@ export function DynamicUiButton<TNode extends DynamicUiNode>({
     <Button
       type="button"
       variant="secondary"
-      size="sm"
       block
       className="px-3 py-2"
       onClick={() => onOpenPage?.(node)}

@@ -89,7 +89,6 @@ export function DateRangeCustomForm({
         <div className="grid grid-cols-2 gap-2">
           <TextField
             type="date"
-            fieldSize="sm"
             label={fromLabel}
             value={draft.from}
             min={bounds.min}
@@ -99,7 +98,6 @@ export function DateRangeCustomForm({
           />
           <TextField
             type="date"
-            fieldSize="sm"
             label={toLabel}
             value={draft.to}
             min={bounds.min}
@@ -109,7 +107,7 @@ export function DateRangeCustomForm({
           />
         </div>
         <div className="mt-3 flex justify-end">
-          <Button type="submit" variant="primary" size="xs" disabled={!check.valid}>
+          <Button type="submit" variant="primary" disabled={!check.valid}>
             {applyLabel}
           </Button>
         </div>

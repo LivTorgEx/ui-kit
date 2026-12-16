@@ -2,6 +2,7 @@
 
 import { forwardRef } from "react";
 import type { ReactNode, SelectHTMLAttributes } from "react";
+import { SelectControl } from "../Select/SelectControl";
 import { FieldWrapper, fieldWrapperClassName, useFieldControlIds } from "./FieldWrapper";
 import { inputControlClassName } from "./_base";
 import type { FieldSize, FieldVariant } from "./_base";
@@ -13,9 +14,13 @@ export interface SelectFieldOption {
   disabled?: boolean;
 }
 
+/**
+ * A kit option list over a hidden native select (see `SelectControl`): `ref`, `name`, `value`,
+ * `defaultValue`, `required`, `onChange` and `onBlur` work as on a native select. One value only.
+ */
 export interface SelectFieldProps extends Omit<
   SelectHTMLAttributes<HTMLSelectElement>,
-  "className"
+  "className" | "multiple" | "size"
 > {
   label?: ReactNode;
   error?: string;
@@ -47,10 +52,12 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(
     const resolvedVariant = variant ?? inputGroup?.variant ?? "default";
     const inInputGroup = inputGroup !== null;
     const field = useFieldControlIds({ id, error, hint, describedBy: ariaDescribedBy });
+    const labelId = label ? `${field.controlId}-label` : undefined;
 
     return (
       <FieldWrapper
         label={label}
+        labelId={labelId}
         htmlFor={field.controlId}
         error={error}
         errorId={field.errorId}
@@ -60,28 +67,25 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(
         variant={resolvedVariant}
         className={fieldWrapperClassName(inInputGroup, "select")}
       >
-        <select
+        <SelectControl
           ref={ref}
           id={field.controlId}
+          labelId={labelId}
           aria-describedby={field.describedBy}
           aria-invalid={ariaInvalid ?? (error ? true : undefined)}
-          className={inputControlClassName({
+          triggerClassName={inputControlClassName({
             fieldSize: resolvedSize,
             error,
             variant: resolvedVariant,
             inputGroup: inInputGroup,
             control: "select",
           })}
+          inputGroup={inInputGroup}
+          options={options}
           {...props}
         >
-          {options
-            ? options.map((option) => (
-                <option key={option.value} value={option.value} disabled={option.disabled}>
-                  {option.label}
-                </option>
-              ))
-            : children}
-        </select>
+          {children}
+        </SelectControl>
       </FieldWrapper>
     );
   },

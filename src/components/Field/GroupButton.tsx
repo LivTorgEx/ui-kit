@@ -9,7 +9,7 @@ const groupButtonVariants = cva("inline-flex", {
   variants: {
     appearance: {
       segmented:
-        "rounded-md bg-gray-50 ring-1 ring-inset ring-gray-300 dark:bg-gray-900 dark:ring-gray-700 [&>button:first-child]:rounded-l-md [&>button:last-child]:rounded-r-md",
+        "rounded-none bg-gray-50 ring-1 ring-inset ring-gray-300 dark:bg-gray-900 dark:ring-gray-700",
       tabs: "max-w-full gap-1 overflow-x-auto rounded-none border-0 bg-transparent p-0 dark:bg-transparent",
       pills:
         "flex max-w-full gap-1 overflow-x-auto rounded-none border-0 bg-transparent p-0 dark:bg-transparent",
@@ -83,7 +83,7 @@ export function GroupButton<Value extends string = string>({
   fieldSize = "sm",
   fieldVariant = "default",
   appearance = "segmented",
-  size = appearance === "compact" ? "xs" : "sm",
+  size,
   bordered = true,
   ariaLabel,
   name,
@@ -161,12 +161,7 @@ export function GroupButton<Value extends string = string>({
               key={option.value}
               variant={optionButtonVariants[appearance][selectionState]}
               size={size}
-              rounded={appearance === "pills" ? "md" : "none"}
-              className={
-                appearance === "pills"
-                  ? "flex-1 whitespace-nowrap rounded-2xl px-3 py-2.5 text-sm"
-                  : undefined
-              }
+              className={appearance === "pills" ? "flex-1 whitespace-nowrap px-3" : undefined}
               type="button"
               role={isTabGroup ? "tab" : "radio"}
               aria-checked={isTabGroup ? undefined : selected}

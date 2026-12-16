@@ -4,8 +4,8 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 const inputGroupAddonVariants = cva("flex h-full shrink-0 items-center gap-1", {
   variants: {
     size: {
-      xs: "px-1.5 text-[11px]",
-      sm: "px-2.5 text-xs",
+      xs: "px-2.5 text-sm",
+      sm: "px-2.5 text-sm",
       md: "px-2.5 text-sm",
     },
     tone: {
@@ -47,7 +47,7 @@ const inputGroupAddonVariants = cva("flex h-full shrink-0 items-center gap-1", {
     },
   ],
   defaultVariants: {
-    size: "sm",
+    size: "md",
     tone: "muted",
     position: "start",
     divider: false,
@@ -91,7 +91,7 @@ export function InputGroupAddon(props: InputGroupAddonProps) {
       children,
       position = "start",
       tone = "muted",
-      size = "sm",
+      size = "md",
       divider = false,
       type = "button",
       onClick,
@@ -119,7 +119,7 @@ export function InputGroupAddon(props: InputGroupAddonProps) {
     children,
     position = "start",
     tone = "muted",
-    size = "sm",
+    size = "md",
     divider = false,
     ...spanProps
   } = props;

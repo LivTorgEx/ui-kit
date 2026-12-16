@@ -149,10 +149,10 @@ export function AutocompleteMultiselect<V extends string | number>({
             aria-expanded={open}
             disabled={disabled}
             className={cn(
-              "flex w-full flex-wrap items-center gap-1.5 rounded-xl border bg-white px-2.5 py-2 text-left transition-all dark:bg-gray-950",
+              "flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-none border bg-[#0b0d0f] px-2.5 py-1 text-left text-sm text-gray-100 transition-all",
               error
                 ? "border-red-400 focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
-                : "border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500",
+                : "border-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-400/20 focus:border-emerald-400",
               disabled && "opacity-60 cursor-not-allowed",
             )}
           >
