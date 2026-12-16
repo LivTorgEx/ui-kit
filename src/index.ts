@@ -25,6 +25,8 @@ export * from "./components/Command/Command";
 export * from "./components/Command/CommandDialog";
 export * from "./components/AutocompleteMultiselect/AutocompleteMultiselect";
 export * from "./components/Autocomplete/Autocomplete";
+export * from "./components/SymbolPicker/SymbolPicker";
+export * from "./components/CredentialPicker/CredentialPicker";
 export * from "./components/Drawer/Drawer";
 export * from "./components/Alert/Alert";
 export * from "./components/NotificationItem/NotificationItem";

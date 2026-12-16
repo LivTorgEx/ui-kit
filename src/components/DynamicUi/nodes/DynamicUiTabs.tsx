@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { GroupButton } from "../../Field/GroupButton";
+import { Tab } from "../../Tabs/Tab";
+import { Tabs } from "../../Tabs/Tabs";
 import { getDynamicUiTitle } from "../utils";
 import type { DynamicUiNode, DynamicUiNodeRendererProps } from "../types";
 
@@ -17,19 +18,17 @@ export function DynamicUiTabs<TNode extends DynamicUiNode>({
 
   return (
     <div className="space-y-3">
-      <GroupButton
-        appearance="pills"
-        ariaLabel={title}
-        options={childNodes.map((node) => ({
-          value: node.id,
-          label: getDynamicUiTitle(node),
-        }))}
-        value={selectedNode?.id ?? childNodes[0].id}
-        onChange={setSelectedNodeId}
-        controlClassName={
-          childNodes.length === 1 ? "w-full [&>button]:w-1/3 [&>button]:flex-none" : "w-full"
-        }
-      />
+      <Tabs ariaLabel={title} fullWidth={childNodes.length > 1}>
+        {childNodes.map((node) => (
+          <Tab
+            key={node.id}
+            selected={node.id === (selectedNode?.id ?? childNodes[0].id)}
+            onClick={() => setSelectedNodeId(node.id)}
+          >
+            {getDynamicUiTitle(node)}
+          </Tab>
+        ))}
+      </Tabs>
       {selectedNode ? renderNode(selectedNode) : null}
     </div>
   );

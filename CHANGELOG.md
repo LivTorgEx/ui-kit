@@ -80,6 +80,44 @@ once tagged releases begin.
   title, a live announcement after each move, and `total` for paged items.
 - `MediaFrame`: the neutral frame around a native `<video>` or `<audio>` player (name the player
   with `aria-label` or `aria-labelledby`); `fallback` replaces the player on error.
+- `SymbolPicker`: exchange-style market picker. A two-line trigger (market label, then
+  "provider · type"; "All markets" / "N markets" for `multiple`) opens a wide popover: a provider
+  pane ("All" and every provider with its market count for the current search and type; a
+  keyboard radio group, a scrolling row below `sm`; `providerLocked` shows only the locked
+  provider), a search field that applies to the selected type tab and provider (picking a tab
+  keeps the search), type `Tabs` ("★ Favorites" with favorites then recents, "All", one per
+  type), and a sortable market table (asc → desc → unsorted, `aria-sort`) with optional caller
+  `columns` filled from `option.cells`. "All" and "★ Favorites" group the markets by type under
+  "<type> (<count>)" headings in the type tab order (Favorites then adds a "Recent" section); a
+  type tab lists its markets flat. A search ranks the rows in each group: the label (or its
+  first word) equal to the first search term, then labels whose first word starts with it, then
+  labels with another word starting with it, then other matches; a column sort orders the rows
+  instead; headings are not selectable. While scrolling, the heading of the group at the top
+  stays pinned there (opaque, `aria-hidden`; the heading rows stay in the list) until the next
+  heading pushes it out, and keyboard navigation scrolls rows in below it. The "All markets" and
+  "None" rows show no column cells. The list is virtualized (every match is reachable) with
+  arrow keys, Home, End and Enter from the search field. Single choice with `clearable`
+  ("None"), or `multiple` with `emptyMeansAll`; `label`, `hint` and `error` with
+  `aria-describedby`, `onOpenChange`, and `variant` (`text` for headers and toolbars, `field` for
+  forms and filters). Values are opaque and labels
+  show as given; a saved value missing from `options` shows as is.
+- `CredentialPicker`: account (credential) picker with the `SymbolPicker` design, built on the
+  same internal picker parts. A two-line trigger (a "Demo account" flask marker for `demo`
+  accounts and the name, then "provider · detail" plus `triggerColumns`: plain values join the
+  muted details, labeled ones follow as "· <label> <value>" in the cell's tone; `triggerCells`
+  replace the shown cells on the trigger only) opens a popover with the provider pane (counts),
+  a "Search accounts" field, "All | Live | Demo" mode tabs (only the modes present, hidden for
+  one mode) and a sortable, virtualized "Account" table with caller `columns` (a missing cell
+  shows a muted "—" and sorts last). With the provider pane on "All" (several providers) the
+  accounts group by provider under "<provider> (<count>)" headings in the pane order, with the
+  same pinned group heading as `SymbolPicker`; one provider lists its accounts flat. A search
+  ranks the accounts in each group. Single choice closes on select; `multiple` stays open, with
+  an "All credentials" row first, above the groups (not while searching, with `allCells`) where
+  `[]` means all; the trigger reads "All credentials" / "N credentials" with "<n> accounts". A
+  value missing from `options` reads "Unavailable account", and without options the trigger is
+  static ("No available credentials"). `label`, `hint` and `error` with `aria-describedby`, `disabled` (display only),
+  `block`, `variant` (`text` / `field`), `popoverSize` and `onOpenChange`. Values are opaque and
+  labels show as given.
 
 ### Changed
 
@@ -98,6 +136,14 @@ once tagged releases begin.
   (inline text).
 - `Button` `block`: `text-sm` by default, so clickable rows and cells use the kit text size.
 - `TextField`: `monospace` prop (as on `TextareaField`), for expressions, codes and identifiers.
+- `GroupButton` is only the joined choice control: the `appearance` prop and the
+  `GroupButtonAppearance` type are removed. It has the former `compact` look (dividers,
+  `bordered` frame) with the emerald selected state (`choice-selected`) at every `size`. Tab
+  rows use `Tabs` / `Tab` instead of `appearance="tabs"` / `"pills"`.
+- `Tabs`: Left / Right arrows, Home and End select another tab (a `TabDropdown` tab only gets
+  focus). `DynamicUiTabs` uses `Tabs`.
+- `Text` `leading="tight"`: a 16px line (`leading-4`), so two text lines fit inside one 36px
+  control.
 - `Table` `density="dense"`: the default look with tighter rows (cells `py-1.5`, headers
   `py-2`), so single-line rows are 32px. For terminal panels.
 - `SelectField` / `Select`: open a kit option list (a custom listbox over a hidden native select

@@ -24,6 +24,8 @@ export type TextTone =
 
 export type TextWeight = "normal" | "medium" | "semibold" | "bold";
 export type TextAlign = "left" | "center" | "right";
+/** `tight`: a 16px line, for two text lines stacked inside one 36px control. */
+export type TextLeading = "normal" | "tight";
 
 export interface TextProps extends HTMLAttributes<HTMLElement> {
   as?: TextElement;
@@ -32,6 +34,7 @@ export interface TextProps extends HTMLAttributes<HTMLElement> {
   weight?: TextWeight;
   align?: TextAlign;
   truncate?: boolean;
+  leading?: TextLeading;
   children: ReactNode;
 }
 
@@ -63,6 +66,11 @@ const weightClasses: Record<TextWeight, string> = {
   bold: "font-bold",
 };
 
+const leadingClasses: Record<TextLeading, string> = {
+  normal: "",
+  tight: "leading-4",
+};
+
 const alignClasses: Record<TextAlign, string> = {
   left: "text-left",
   center: "text-center",
@@ -76,6 +84,7 @@ export function Text({
   weight = "normal",
   align = "left",
   truncate = false,
+  leading = "normal",
   className,
   children,
   ...props
@@ -88,6 +97,7 @@ export function Text({
         toneClasses[tone],
         weightClasses[weight],
         alignClasses[align],
+        leadingClasses[leading],
         truncate && "truncate",
         className,
       )}

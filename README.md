@@ -23,6 +23,8 @@ The official design system and React component library for the
 | `Input`                                    | Text input with label, hint, error states                                                                        |
 | `Select`                                   | Dropdown select                                                                                                  |
 | `Autocomplete` / `AutocompleteMultiselect` | Searchable single / multiple choice; async mode loads options per query (`loadOptions`, debounced and abortable) |
+| `SymbolPicker`                             | Market picker: provider pane with counts, search, type tabs, favorites and a sortable virtualized table          |
+| `CredentialPicker`                         | Account picker in the `SymbolPicker` design: provider pane, search, Live / Demo tabs and a sortable table        |
 | `DropdownMenu`                             | Compact selectable menu with optional descriptions                                                               |
 | `Tabs`                                     | Tab bar with optional dropdown tab                                                                               |
 | `NavTabs` / `NavTab`                       | Link tabs (one URL per tab) with counts and an overflow menu; current tab by path or `currentId`                 |

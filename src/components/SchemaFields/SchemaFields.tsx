@@ -270,7 +270,6 @@ export function SchemaFields({
                     }))}
                     value={variantIndex < 0 ? "" : String(variantIndex)}
                     onChange={setVariant}
-                    appearance="compact"
                     bordered={false}
                     ariaLabel={label}
                     disabled={disabled}

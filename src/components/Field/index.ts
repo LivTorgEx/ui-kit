@@ -29,4 +29,4 @@ export { ToggleField } from "./ToggleField";
 export type { ToggleFieldProps } from "./ToggleField";
 
 export { GroupButton } from "./GroupButton";
-export type { GroupButtonProps, GroupButtonOption, GroupButtonAppearance } from "./GroupButton";
+export type { GroupButtonProps, GroupButtonOption } from "./GroupButton";

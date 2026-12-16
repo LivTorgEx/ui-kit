@@ -5,46 +5,28 @@ import { cn } from "../../utils/cn";
 import { FieldWrapper, useFieldControlIds } from "./FieldWrapper";
 import type { FieldSize, FieldVariant } from "./_base";
 
-const groupButtonVariants = cva("inline-flex", {
-  variants: {
-    appearance: {
-      segmented:
-        "rounded-none bg-gray-50 ring-1 ring-inset ring-gray-300 dark:bg-gray-900 dark:ring-gray-700",
-      tabs: "max-w-full gap-1 overflow-x-auto rounded-none border-0 bg-transparent p-0 dark:bg-transparent",
-      pills:
-        "flex max-w-full gap-1 overflow-x-auto rounded-none border-0 bg-transparent p-0 dark:bg-transparent",
-      compact:
-        "max-w-full [&>button:not(:last-child)]:border-r [&>button:not(:last-child)]:border-gray-700 [&>button:focus-visible]:relative [&>button:focus-visible]:z-10 [&>button:focus-visible]:outline-none [&>button:focus-visible]:ring-2 [&>button:focus-visible]:ring-inset [&>button:focus-visible]:ring-emerald-400",
+// A joined row of options: dividers between them, the selected one in the kit's emerald selection
+// style. Its height follows `size`. For tab navigation use `Tabs` / `Tab` instead.
+const groupButtonVariants = cva(
+  "inline-flex max-w-full [&>button:not(:last-child)]:border-r [&>button:not(:last-child)]:border-gray-700 [&>button:focus-visible]:relative [&>button:focus-visible]:z-10 [&>button:focus-visible]:outline-none [&>button:focus-visible]:ring-2 [&>button:focus-visible]:ring-inset [&>button:focus-visible]:ring-emerald-400",
+  {
+    variants: {
+      bordered: {
+        true: "border border-gray-700 bg-black",
+        false: "",
+      },
     },
-    bordered: {
-      true: "",
-      false: "",
-    },
-  },
-  compoundVariants: [
-    {
-      appearance: "compact",
+    defaultVariants: {
       bordered: true,
-      className: "border border-gray-700 bg-black",
     },
-  ],
-  defaultVariants: {
-    appearance: "segmented",
-    bordered: true,
   },
-});
-
-export type GroupButtonAppearance = NonNullable<
-  VariantProps<typeof groupButtonVariants>["appearance"]
->;
+);
 
 type SelectionState = "selected" | "unselected";
 
-const optionButtonVariants: Record<GroupButtonAppearance, Record<SelectionState, ButtonVariant>> = {
-  segmented: { selected: "secondary", unselected: "ghost" },
-  tabs: { selected: "tab-selected", unselected: "tab" },
-  pills: { selected: "tab-pill-selected", unselected: "tab-pill" },
-  compact: { selected: "choice-selected", unselected: "choice" },
+const optionButtonVariants: Record<SelectionState, ButtonVariant> = {
+  selected: "choice-selected",
+  unselected: "choice",
 };
 
 export interface GroupButtonOption<Value extends string = string> {
@@ -52,9 +34,8 @@ export interface GroupButtonOption<Value extends string = string> {
   label: ReactNode;
 }
 
-export interface GroupButtonProps<Value extends string = string> extends Omit<
-  VariantProps<typeof groupButtonVariants>,
-  "appearance"
+export interface GroupButtonProps<Value extends string = string> extends VariantProps<
+  typeof groupButtonVariants
 > {
   options: readonly GroupButtonOption<Value>[];
   value: Value;
@@ -64,7 +45,6 @@ export interface GroupButtonProps<Value extends string = string> extends Omit<
   error?: string;
   fieldSize?: FieldSize;
   fieldVariant?: FieldVariant;
-  appearance?: GroupButtonAppearance;
   size?: ButtonSize;
   ariaLabel?: string;
   name?: string;
@@ -82,7 +62,6 @@ export function GroupButton<Value extends string = string>({
   error,
   fieldSize = "sm",
   fieldVariant = "default",
-  appearance = "segmented",
   size,
   bordered = true,
   ariaLabel,
@@ -95,7 +74,6 @@ export function GroupButton<Value extends string = string>({
   const groupId = `${generatedId}-group`;
   const labelId = `${generatedId}-label`;
   const field = useFieldControlIds({ error, hint });
-  const isTabGroup = appearance === "tabs" || appearance === "pills";
   const selectedIndex = options.findIndex((option) => option.value === value);
 
   const handleOptionKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -124,7 +102,7 @@ export function GroupButton<Value extends string = string>({
     event.preventDefault();
     onChange(options[nextIndex].value);
     event.currentTarget.parentElement
-      ?.querySelectorAll<HTMLButtonElement>(`button[role="${isTabGroup ? "tab" : "radio"}"]`)
+      ?.querySelectorAll<HTMLButtonElement>('button[role="radio"]')
       .item(nextIndex)
       ?.focus();
   };
@@ -143,13 +121,12 @@ export function GroupButton<Value extends string = string>({
     >
       <div
         id={groupId}
-        className={cn(groupButtonVariants({ appearance, bordered }), controlClassName)}
-        role={isTabGroup ? "tablist" : "radiogroup"}
+        className={cn(groupButtonVariants({ bordered }), controlClassName)}
+        role="radiogroup"
         aria-label={ariaLabel}
         aria-labelledby={label ? labelId : undefined}
         aria-describedby={field.describedBy}
-        // ARIA supports aria-invalid on radiogroup, not on tablist.
-        aria-invalid={!isTabGroup && error ? true : undefined}
+        aria-invalid={error ? true : undefined}
         aria-orientation="horizontal"
       >
         {options.map((option, index) => {
@@ -159,13 +136,11 @@ export function GroupButton<Value extends string = string>({
           return (
             <Button
               key={option.value}
-              variant={optionButtonVariants[appearance][selectionState]}
+              variant={optionButtonVariants[selectionState]}
               size={size}
-              className={appearance === "pills" ? "flex-1 whitespace-nowrap px-3" : undefined}
               type="button"
-              role={isTabGroup ? "tab" : "radio"}
-              aria-checked={isTabGroup ? undefined : selected}
-              aria-selected={isTabGroup ? selected : undefined}
+              role="radio"
+              aria-checked={selected}
               tabIndex={index === (selectedIndex < 0 ? 0 : selectedIndex) ? 0 : -1}
               disabled={disabled}
               onKeyDown={(event) => handleOptionKeyDown(event, index)}
