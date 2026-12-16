@@ -146,8 +146,15 @@ once tagged releases begin.
   (`xs` / `sm` / `md`, default `sm` like other toolbar buttons) and `disabled`. Values are opaque
   and labels show as given.
 
+### Fixed
+
+- `LoadingButton`: an icon next to the label now sits centered beside it with the button gap; the
+  content wrapper was an inline span, so the icon sat on the text baseline with no gap.
+
 ### Changed
 
+- `Card` and `Alert` have square corners (no `rounded-xl`), like `Panel`, whose `rounded` stays an
+  opt-in with `none` as the default.
 - One control standard, the Trade page control: single-line controls are 36px (`h-9`,
   `text-sm`, no vertical padding) with square corners. `xs`, `sm`, `md` and `lg` render the same
   for `TextField`, `PasswordField`, `SelectField`, `Select` (also `compact`), `Input`,

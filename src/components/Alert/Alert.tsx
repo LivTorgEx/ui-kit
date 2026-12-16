@@ -45,10 +45,7 @@ const variantConfig: Record<AlertVariant, { wrapperClass: string; StatusIcon: Co
 export function Alert({ variant = "info", title, role, children }: AlertProps) {
   const { wrapperClass, StatusIcon } = variantConfig[variant];
   return (
-    <div
-      role={role}
-      className={`flex items-start gap-3 rounded-xl border p-4 text-sm ${wrapperClass}`}
-    >
+    <div role={role} className={`flex items-start gap-3 border p-4 text-sm ${wrapperClass}`}>
       <StatusIcon />
       <span>
         {title && <strong>{title}: </strong>}
