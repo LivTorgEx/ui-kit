@@ -2,8 +2,6 @@
 
 import { useId, useMemo, useState } from "react";
 import { distinctFacets } from "../PickerParts/pickerOptions";
-import { PickerLines } from "../PickerParts/PickerLines";
-import { PickerPlaceholder } from "../PickerParts/PickerPlaceholder";
 import type { PickerItemRow } from "../PickerParts/pickerRows";
 import {
   PickerShell,
@@ -18,9 +16,10 @@ import {
   type CredentialPickerMode,
   type CredentialPickerOption,
   type CredentialPickerTriggerColumn,
+  type CredentialPickerTriggerLayout,
 } from "./credentialPickerOptions";
-import { CredentialPickerModeMarker } from "./CredentialPickerModeMarker";
 import { CredentialPickerPanel } from "./CredentialPickerPanel";
+import { CredentialPickerSelection } from "./CredentialPickerSelection";
 import { credentialPickerTrigger } from "./credentialPickerTrigger";
 
 export type {
@@ -31,6 +30,7 @@ export type {
   CredentialPickerMode,
   CredentialPickerOption,
   CredentialPickerTriggerColumn,
+  CredentialPickerTriggerLayout,
 } from "./credentialPickerOptions";
 
 /**
@@ -84,6 +84,15 @@ export interface CredentialPickerBaseProps {
    */
   triggerColumns?: readonly CredentialPickerTriggerColumn[];
   /**
+   * Where the trigger shows `triggerColumns`. `inline` (the default): on line 2 after the details.
+   * `side`: a right-aligned value column after the name and details, one value per line in column
+   * order (the first column on line 1, the second on line 2), without labels and in the cells'
+   * tones like the list rows (a missing cell shows a muted "—"). The values never truncate; the
+   * name and "provider · detail" do. Both layouts keep the 36px trigger, for example `side` for a
+   * narrow chart header.
+   */
+  triggerLayout?: CredentialPickerTriggerLayout;
+  /**
    * Trigger cells that replace the default ones (the shown account's `cells`, or `allCells` for
    * "All credentials"), for example live values; the list keeps `option.cells`. With several
    * accounts selected only these cells show.
@@ -129,7 +138,8 @@ const NO_TRIGGER_COLUMNS: readonly CredentialPickerTriggerColumn[] = [];
 
 /**
  * Account (credential) picker with the `SymbolPicker` design: a two-line trigger (demo marker and
- * name, then "provider · detail" with optional cells) that opens a selector with a provider pane
+ * name, then "provider · detail" with optional cells, or the cells in a value column with
+ * `triggerLayout="side"`) that opens a selector with a provider pane
  * (counts), a search field, "All | Live | Demo" mode tabs (when both modes exist) and a sortable,
  * virtualized account table with optional caller columns (grouped by provider on "All", under
  * pinned group headings). Single or multiple choice. Values are
@@ -153,6 +163,7 @@ export function CredentialPicker(props: CredentialPickerProps) {
     onOpenChange,
     columns = NO_COLUMNS,
     triggerColumns = NO_TRIGGER_COLUMNS,
+    triggerLayout = "inline",
     triggerCells,
   } = props;
   const listboxId = useId();
@@ -218,24 +229,13 @@ export function CredentialPicker(props: CredentialPickerProps) {
     multiple: props.multiple === true,
     values: selectedValues,
     triggerColumns,
+    triggerLayout,
     triggerCells,
     allCells,
     placeholder,
     noOptionsText,
     unavailableText,
   });
-  const selection =
-    trigger.kind === "lines" ? (
-      <PickerLines
-        title={trigger.title}
-        marker={trigger.mode ? <CredentialPickerModeMarker mode={trigger.mode} /> : undefined}
-        details={trigger.details}
-        detailCells={trigger.detailCells}
-      />
-    ) : (
-      <PickerPlaceholder text={trigger.text} />
-    );
-
   return (
     <PickerShell
       label={label}
@@ -249,7 +249,7 @@ export function CredentialPicker(props: CredentialPickerProps) {
       isStatic={isStatic}
       open={open}
       onOpenChange={setOpen}
-      selection={selection}
+      selection={<CredentialPickerSelection trigger={trigger} />}
     >
       <CredentialPickerPanel
         listboxId={listboxId}

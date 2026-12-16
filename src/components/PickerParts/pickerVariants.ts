@@ -137,3 +137,11 @@ export const pickerCheckVariants = cva("shrink-0", {
     selected: false,
   },
 });
+
+/**
+ * The `side` trigger layout: the label lines (truncating) and, after a gap, the value column.
+ */
+export const pickerTriggerSideVariants = cva("flex min-w-0 flex-1 items-center gap-3");
+
+/** The trigger's value column: one value per line, right-aligned, never truncated. */
+export const pickerTriggerValuesVariants = cva("flex shrink-0 flex-col items-end text-right");

@@ -186,6 +186,34 @@ export const LiveTriggerValues: Story = {
 };
 
 /**
+ * `triggerLayout="side"` for a narrow header: the name and "provider · detail" truncate on the
+ * left, and the trigger columns stand in a right-aligned value column, the equity on line 1 and
+ * the coloured uPnL on line 2 (values only).
+ */
+export const SideTriggerValues: Story = {
+  render: function SideTriggerValuesStory() {
+    const [value, setValue] = useState<string | null>("credential-1");
+    return (
+      <div className="h-12 max-w-xs">
+        <CredentialPicker
+          label=""
+          ariaLabel="Credential"
+          block
+          popoverSize="full"
+          options={ACCOUNTS}
+          columns={COLUMNS}
+          triggerColumns={TRIGGER_COLUMNS}
+          triggerLayout="side"
+          triggerCells={sampleCells(1180.1, -57.35)}
+          value={value}
+          onChange={setValue}
+        />
+      </div>
+    );
+  },
+};
+
+/**
  * Several accounts in the field look: `[]` is "All credentials" (with the totals of `allCells`),
  * and the popover stays open while picking.
  */

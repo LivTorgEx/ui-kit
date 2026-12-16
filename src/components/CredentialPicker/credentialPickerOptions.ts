@@ -41,13 +41,24 @@ export interface CredentialPickerOption {
   cells?: Readonly<Record<string, CredentialPickerCell>>;
 }
 
-/** One cell on the trigger's line 2. */
+/**
+ * Where the trigger shows its `triggerColumns` cells. `inline`: after line 2's details.
+ * `side`: a right-aligned value column after the name and details, one value per line in column
+ * order, without labels; the values never truncate (the name and details do).
+ */
+export type CredentialPickerTriggerLayout = "inline" | "side";
+
+/** One trigger cell: on line 2 (`inline` layout) or one line of the value column (`side`). */
 export interface CredentialPickerTriggerColumn {
-  /** Column id of the cell in the shown cells; compared exactly. A missing cell is left out. */
+  /**
+   * Column id of the cell in the shown cells; compared exactly. A missing cell is left out
+   * (`inline`).
+   */
   id: string;
   /**
    * Without a label the value joins line 2's muted details ("Provider · Scope · 1,234 USDT").
    * With one it follows as " · <label> <value>" in the cell's tone (muted without a tone).
+   * The `side` layout shows the value alone, in the cell's tone; a missing cell shows a muted "—".
    */
   label?: string;
 }

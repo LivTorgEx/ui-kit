@@ -118,6 +118,21 @@ once tagged releases begin.
   static ("No available credentials"). `label`, `hint` and `error` with `aria-describedby`, `disabled` (display only),
   `block`, `variant` (`text` / `field`), `popoverSize` and `onOpenChange`. Values are opaque and
   labels show as given.
+- `CredentialPicker` `triggerLayout` (`CredentialPickerTriggerLayout`): `inline` (the default)
+  keeps the `triggerColumns` cells on line 2; `side` shows them in a right-aligned value column
+  after the name and "provider · detail", one value per line in column order (for example the
+  equity on line 1 and the uPnL on line 2), without labels and in the cells' tones like the list
+  rows (a missing cell shows a muted "—"). The values never truncate; the name and details do,
+  and the trigger stays 36px.
+- `Marquee`: horizontal running line (ticker) with `role="marquee"` and `ariaLabel`. The content
+  moves right to left at `speed` px/s (default 40) and loops without a seam; the repeat copy is
+  `aria-hidden` and `inert`. One Web Animation runs for the life of the line; a content width
+  change re-anchors it before the next paint so the strip keeps its pixel offset and its px/s
+  speed, so live values and reordered items never restart or jump it. Content narrower than the
+  line still loops. `gap` (`sm` / `md` / `lg`) spaces the items and the seam; `pauseOnHover`
+  (default `true`) pauses it while hovered or while keyboard focus is inside (the line is
+  focusable; a mouse click does not pause it). With reduced motion the content stands still and
+  scrolls sideways without a visible scrollbar. The height follows the content.
 
 ### Changed
 

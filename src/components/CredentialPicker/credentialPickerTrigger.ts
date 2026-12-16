@@ -5,6 +5,7 @@ import {
   type CredentialPickerMode,
   type CredentialPickerOption,
   type CredentialPickerTriggerColumn,
+  type CredentialPickerTriggerLayout,
 } from "./credentialPickerOptions";
 
 /** What the trigger shows: two lines, or one muted line. */
@@ -15,7 +16,10 @@ export type CredentialPickerTriggerContent =
       /** The account's mode, for the marker; a summary has none. */
       mode?: CredentialPickerMode;
       details: string;
+      /** The labeled cells after line 2's details (`inline` layout). */
       detailCells: PickerLineCell[];
+      /** One value per trigger column for the value column (`side` layout). */
+      valueCells: PickerLineCell[];
     }
   | { kind: "text"; text: string };
 
@@ -26,6 +30,8 @@ export interface CredentialPickerTriggerInput {
   /** The selected account values (a single choice has at most one). */
   values: readonly string[];
   triggerColumns: readonly CredentialPickerTriggerColumn[];
+  /** Where the trigger cells go: line 2 (`inline`) or the value column (`side`). */
+  triggerLayout: CredentialPickerTriggerLayout;
   /** Replaces the default trigger cells when given. */
   triggerCells: Readonly<Record<string, PickerCell>> | undefined;
   /** Cells of "All credentials" (multiple, `[]`). */
@@ -35,12 +41,31 @@ export interface CredentialPickerTriggerInput {
   unavailableText: string;
 }
 
-/** Line 2: the details with the plain trigger cells, then the labeled ones in their tone. */
+type TriggerLine = { details: string; detailCells: PickerLineCell[]; valueCells: PickerLineCell[] };
+
+/**
+ * `inline`: line 2 is the details with the plain trigger cells, then the labeled ones in their
+ * tone. `side`: line 2 is the details alone, and every trigger column is a value (no label) as
+ * in the list rows: the cell in its tone (`default` without one), or a muted "—" when missing.
+ */
 function triggerLine(
   base: string,
   triggerColumns: readonly CredentialPickerTriggerColumn[],
+  triggerLayout: CredentialPickerTriggerLayout,
   cells: Readonly<Record<string, PickerCell>> | undefined,
-): { details: string; detailCells: PickerLineCell[] } {
+): TriggerLine {
+  if (triggerLayout === "side") {
+    return {
+      details: base,
+      detailCells: [],
+      valueCells: triggerColumns.map((column) => {
+        const cell = cells?.[column.id];
+        return cell
+          ? { key: column.id, text: cell.display, tone: cell.tone ?? "default" }
+          : { key: column.id, text: "—", tone: "muted" };
+      }),
+    };
+  }
   const plain: string[] = [];
   const detailCells: PickerLineCell[] = [];
   for (const column of triggerColumns) {
@@ -55,7 +80,7 @@ function triggerLine(
       });
     }
   }
-  return { details: [base, ...plain].join(" · "), detailCells };
+  return { details: [base, ...plain].join(" · "), detailCells, valueCells: [] };
 }
 
 /**
@@ -70,6 +95,7 @@ export function credentialPickerTrigger({
   multiple,
   values,
   triggerColumns,
+  triggerLayout,
   triggerCells,
   allCells,
   placeholder,
@@ -82,7 +108,12 @@ export function credentialPickerTrigger({
       kind: "lines",
       title: shown.label,
       mode: shown.mode,
-      ...triggerLine(credentialDetails(shown), triggerColumns, triggerCells ?? shown.cells),
+      ...triggerLine(
+        credentialDetails(shown),
+        triggerColumns,
+        triggerLayout,
+        triggerCells ?? shown.cells,
+      ),
     };
   }
   if (!multiple) {
@@ -94,13 +125,18 @@ export function credentialPickerTrigger({
     return {
       kind: "lines",
       title: "All credentials",
-      ...triggerLine(`${options.length} accounts`, triggerColumns, triggerCells ?? allCells),
+      ...triggerLine(
+        `${options.length} accounts`,
+        triggerColumns,
+        triggerLayout,
+        triggerCells ?? allCells,
+      ),
     };
   }
   const found = [...new Set(values)].filter((value) => optionByValue.has(value)).length;
   return {
     kind: "lines",
     title: `${values.length} credentials`,
-    ...triggerLine(`${found} accounts`, triggerColumns, triggerCells),
+    ...triggerLine(`${found} accounts`, triggerColumns, triggerLayout, triggerCells),
   };
 }

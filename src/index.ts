@@ -63,6 +63,7 @@ export * from "./components/CodeBlock/CodeBlock";
 export * from "./components/CodeBlock/JsonView";
 export type { JsonValue } from "./components/CodeBlock/json";
 export * from "./components/StatusDot/StatusDot";
+export * from "./components/Marquee/Marquee";
 export * from "./components/DescriptionList/DescriptionList";
 export * from "./components/RelativeTime/RelativeTime";
 export * from "./components/FilterChip/FilterChip";
