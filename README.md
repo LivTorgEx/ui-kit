@@ -55,6 +55,7 @@ The official design system and React component library for the
 | `Lightbox`                                 | Full-screen image and video viewer with Prev/Next, arrow keys and Fit / Actual size                              |
 | `MediaFrame`                               | Neutral frame around a native video or audio player; a fallback replaces it on error                             |
 | `Marquee`                                  | Running line (ticker): loops right to left at `speed` px/s, pauses on hover/focus, static with reduced motion    |
+| `TimeframePicker`                          | Chart header timeframes: favorites inline, a grouped menu of all with a check and favorite stars                 |
 
 ## Blocks
 

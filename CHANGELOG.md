@@ -133,6 +133,18 @@ once tagged releases begin.
   (default `true`) pauses it while hovered or while keyboard focus is inside (the line is
   focusable; a mouse click does not pause it). With reduced motion the content stands still and
   scrolls sideways without a visible scrollbar. The height follows the content.
+- `TimeframePicker`: timeframe control for chart headers and toolbars. The favorite timeframes
+  (`favorites`, every option without it) show as inline `ghost` text buttons in `options` order
+  in a `role="group"` (`ariaLabel`), the current one in the accent color with `aria-pressed`; the
+  current timeframe shows inline also when it is not a favorite. A chevron button ("All
+  timeframes") opens every timeframe under its `group` heading (groups in first-appearance order,
+  rows by `menuLabel`) with a check on the current one; picking a row picks the timeframe, closes
+  the menu and returns focus to the trigger. With `onFavoritesChange` each row has a star toggle
+  (`aria-pressed`, "Add … to favorites" / "Remove … from favorites") that neither picks the
+  timeframe nor closes the menu. Menu keys: focus starts on the current row, ArrowUp/ArrowDown
+  (wrapping), Home/End, ArrowLeft/ArrowRight between a row and its star, Esc closes. `size`
+  (`xs` / `sm` / `md`, default `sm` like other toolbar buttons) and `disabled`. Values are opaque
+  and labels show as given.
 
 ### Changed
 
