@@ -6,18 +6,29 @@ import { FieldWrapper, useFieldControlIds } from "./FieldWrapper";
 import type { FieldSize, FieldVariant } from "./_base";
 
 // A joined row of options: dividers between them, the selected one in the kit's emerald selection
-// style. Its height follows `size`. For tab navigation use `Tabs` / `Tab` instead.
+// style. Its height follows `size`. With `wrap` the options fill the width and wrap onto more rows,
+// with dividers between the rows too. For tab navigation use `Tabs` / `Tab` instead.
 const groupButtonVariants = cva(
-  "inline-flex max-w-full [&>button:not(:last-child)]:border-r [&>button:not(:last-child)]:border-gray-700 [&>button:focus-visible]:relative [&>button:focus-visible]:z-10 [&>button:focus-visible]:outline-none [&>button:focus-visible]:ring-2 [&>button:focus-visible]:ring-inset [&>button:focus-visible]:ring-emerald-400",
+  "[&>button:focus-visible]:relative [&>button:focus-visible]:z-10 [&>button:focus-visible]:outline-none [&>button:focus-visible]:ring-2 [&>button:focus-visible]:ring-inset [&>button:focus-visible]:ring-emerald-400",
   {
     variants: {
       bordered: {
         true: "border border-gray-700 bg-black",
         false: "",
       },
+      // Wrapped options draw their divider on the left and top and overlap the previous option by
+      // 1px; the clipped group hides the dividers at the start of each row and on the first row.
+      // `overflow-clip`, not `overflow-hidden`: a scroll container would reserve a scrollbar gutter
+      // where an app sets `scrollbar-gutter: stable`, and the rows would stop short of the border.
+      wrap: {
+        true: "flex w-full flex-wrap overflow-clip [&>button]:-ml-px [&>button]:-mt-px [&>button]:grow [&>button]:border-l [&>button]:border-t [&>button]:border-gray-700",
+        false:
+          "inline-flex max-w-full [&>button:not(:last-child)]:border-r [&>button:not(:last-child)]:border-gray-700",
+      },
     },
     defaultVariants: {
       bordered: true,
+      wrap: false,
     },
   },
 );
@@ -64,6 +75,7 @@ export function GroupButton<Value extends string = string>({
   fieldVariant = "default",
   size,
   bordered = true,
+  wrap = false,
   ariaLabel,
   name,
   disabled = false,
@@ -121,7 +133,7 @@ export function GroupButton<Value extends string = string>({
     >
       <div
         id={groupId}
-        className={cn(groupButtonVariants({ bordered }), controlClassName)}
+        className={cn(groupButtonVariants({ bordered, wrap }), controlClassName)}
         role="radiogroup"
         aria-label={ariaLabel}
         aria-labelledby={label ? labelId : undefined}

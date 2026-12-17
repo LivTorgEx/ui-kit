@@ -145,6 +145,8 @@ once tagged releases begin.
   (wrapping), Home/End, ArrowLeft/ArrowRight between a row and its star, Esc closes. `size`
   (`xs` / `sm` / `md`, default `sm` like other toolbar buttons) and `disabled`. Values are opaque
   and labels show as given.
+- `GroupButton` `wrap`: the options fill the width and wrap onto more rows when they do not fit,
+  with dividers between the rows as well as between the options (default `false`).
 
 ### Fixed
 

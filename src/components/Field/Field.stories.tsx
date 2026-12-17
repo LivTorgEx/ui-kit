@@ -100,6 +100,32 @@ export const LinkedLabelAndMessages: StoryObj = {
   },
 };
 
+/**
+ * `wrap`: the options fill the width and wrap onto more rows in a narrow container, with dividers
+ * between the rows as well as between the options.
+ */
+export const GroupButtonWrap: StoryObj<typeof GroupButton> = {
+  name: "GroupButton wrap",
+  render: function GroupButtonWrapStory() {
+    const [amount, setAmount] = useState("25");
+    return (
+      <div className="w-72">
+        <GroupButton
+          ariaLabel="Amount"
+          size="xs"
+          wrap
+          value={amount}
+          onChange={setAmount}
+          options={["10", "25", "100", "2500", "50000"].map((value) => ({
+            value,
+            label: `$${Number(value).toLocaleString("en-US")}`,
+          }))}
+        />
+      </div>
+    );
+  },
+};
+
 // ─── TextareaField ─────────────────────────────────────────────────────────────
 
 export const Textarea: StoryObj<typeof TextareaField> = {
