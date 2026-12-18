@@ -10,8 +10,8 @@ import { SymbolView } from "../../../components/SymbolView/SymbolView";
 export type BotActionReviewDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  marketName?: string;
-  instrumentType?: string | null;
+  /** Symbol key of the market shown in the review header. */
+  symbolKey?: string;
   inputTitle: string;
   inputDescription: string;
   reviewTitle: string;
@@ -33,8 +33,7 @@ export type BotActionReviewDialogProps = {
 export function BotActionReviewDialog({
   open,
   onOpenChange,
-  marketName,
-  instrumentType,
+  symbolKey,
   inputTitle,
   inputDescription,
   reviewTitle,
@@ -81,9 +80,9 @@ export function BotActionReviewDialog({
         </DialogActions>
       }
     >
-      {reviewing && marketName ? (
+      {reviewing && symbolKey ? (
         <>
-          <SymbolView name={marketName} instrumentType={instrumentType} selected size="sm" />
+          <SymbolView symbolKey={symbolKey} selected size="sm" />
           <Divider spacing="sm" />
         </>
       ) : null}

@@ -15,8 +15,7 @@ type Story = StoryObj<typeof BotActionReviewDialog>;
 const baseArgs = {
   open: true,
   onOpenChange: () => undefined,
-  marketName: "ACT/USDT",
-  instrumentType: "swap",
+  symbolKey: "okx#act-usdt#swap",
   inputTitle: "Batch bot actions",
   inputDescription:
     "Add actions as ordered steps. All steps are evaluated in order and applied once.",

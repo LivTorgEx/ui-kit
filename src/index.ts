@@ -92,6 +92,7 @@ export type {
   DateRangePreset,
   DateRangeValue,
 } from "./components/DateRangeField/dateRange";
+export * from "./icons";
 export * from "./blocks/grid/GridPreviewPanel/GridPreviewPanel";
 export * from "./blocks/bot/BotActionImpactPreview/BotActionImpactPreview";
 export * from "./blocks/bot/BotActionReviewDialog/BotActionReviewDialog";

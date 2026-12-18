@@ -38,6 +38,12 @@ once tagged releases begin.
   collapsed view; the code region is keyboard-scrollable.
 - `JsonView`: pretty-printed JSON (`JsonValue`) in a `CodeBlock`.
 - `StatusDot`: colored dot with a status label; `pulse` for live states and `hideLabel`.
+- `SymbolView` takes `symbolKey` (`provider#symbol#inst_type`) instead of `name` and
+  `instrumentType`, and shows two lines: the symbol, then `provider · instrument type`, without
+  border, background, "Market" label or instrument badge.
+- `BotActionReviewDialog` takes `symbolKey` instead of `marketName` and `instrumentType`.
+- `RiskGauge`: speedometer-style risk indicator (`low`, `medium`, `high`, `critical`) with an
+  accessible label, placed before the value it rates.
 - `DescriptionList`: key/value details as a `<dl>` grid (`stacked` or `inline`, one to four
   columns, `compact`).
 - `RelativeTime`: relative time in a `<time>` element with the absolute time in its `title`;

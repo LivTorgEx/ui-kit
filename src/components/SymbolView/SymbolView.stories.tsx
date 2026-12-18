@@ -7,8 +7,7 @@ const meta: Meta<typeof SymbolView> = {
   component: SymbolView,
   tags: ["autodocs"],
   argTypes: {
-    name: { control: "text" },
-    instrumentType: { control: "text" },
+    symbolKey: { control: "text" },
     selected: { control: "boolean" },
     size: { control: "select", options: ["sm", "md"] },
   },
@@ -19,15 +18,13 @@ type Story = StoryObj<typeof SymbolView>;
 
 export const Default: Story = {
   args: {
-    name: "BTC/USDT",
-    instrumentType: "SWAP",
+    symbolKey: "okx#btc-usdt#swap",
   },
 };
 
 export const Selected: Story = {
   args: {
-    name: "ANTHROPIC/USDT",
-    instrumentType: "SWAP",
+    symbolKey: "okx#act-usdt#swap",
     selected: true,
   },
 };
@@ -35,8 +32,8 @@ export const Selected: Story = {
 export const Sizes: Story = {
   render: () => (
     <div className="flex max-w-xl flex-col gap-3 bg-gray-950 p-6">
-      <SymbolView name="BTC/USDT" instrumentType="SWAP" size="sm" />
-      <SymbolView name="ANTHROPIC/USDT" instrumentType="SWAP" selected />
+      <SymbolView symbolKey="okx#btc-usdt#swap" size="sm" />
+      <SymbolView symbolKey="okx#act-usdt#swap" selected />
     </div>
   ),
 };
