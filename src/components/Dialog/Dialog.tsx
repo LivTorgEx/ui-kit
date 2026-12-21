@@ -2,14 +2,17 @@
 
 import {
   useCallback,
+  useContext,
   useEffect,
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
   type PointerEvent,
   type ReactNode,
   type RefObject,
 } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 
@@ -110,6 +113,17 @@ export function Dialog({
   restoreFocus = false,
 }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  /**
+   * The dialog renders through a portal, so it inherits no text styles (alignment, wrapping,
+   * font) from where it is used. Inside another dialog it portals into that dialog, which keeps
+   * it out of the inert page; otherwise into `document.body`.
+   */
+  const parentContainer = useContext(PortalContainerContext);
+  const isClient = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
   /** The `<dialog>` element: the kit overlays inside the dialog portal into it. */
   const [portalContainer, setPortalContainer] = useState<HTMLDialogElement | null>(null);
   const attachDialog = useCallback((node: HTMLDialogElement | null) => {
@@ -135,6 +149,7 @@ export function Dialog({
   const titleId = useId();
   const descriptionId = useId();
 
+  // `portalContainer` is the mounted `<dialog>`: the effect re-runs once the portal attaches it.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (open) {
@@ -155,7 +170,7 @@ export function Dialog({
     const saved = returnFocusRef.current;
     returnFocusRef.current = null;
     if (saved?.target.isConnected) saved.target.focus();
-  }, [open, initialFocusRef, restoreFocus]);
+  }, [open, initialFocusRef, restoreFocus, portalContainer]);
 
   // Unmounted while open: focus returns once the dialog has left the document and the page is
   // no longer inert. StrictMode's simulated unmount leaves the dialog in place and is skipped.
@@ -202,7 +217,7 @@ export function Dialog({
       observer.disconnect();
       window.removeEventListener("resize", clampToViewport);
     };
-  }, [draggable, open]);
+  }, [draggable, open, portalContainer]);
 
   const onDragStart = (event: PointerEvent<HTMLDivElement>) => {
     if (!draggable || event.button !== 0 || (event.target as HTMLElement).closest("button")) {
@@ -243,8 +258,9 @@ export function Dialog({
   };
 
   if (!open && !mountOnInit) return null;
+  if (!isClient) return null;
 
-  return (
+  return createPortal(
     <dialog
       ref={attachDialog}
       role={role === "alertdialog" ? role : undefined}
@@ -307,6 +323,12 @@ export function Dialog({
         <div className={cn("min-h-0 flex-1 overflow-y-auto p-4", contentClassName)}>{children}</div>
         {actions}
       </PortalContainerContext.Provider>
-    </dialog>
+    </dialog>,
+    parentContainer ?? document.body,
   );
+}
+
+/** `useSyncExternalStore` subscription for a value that never changes after hydration. */
+function subscribeToNothing() {
+  return () => {};
 }
