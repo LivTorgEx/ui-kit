@@ -232,6 +232,13 @@ once tagged releases begin.
 - `PnlChart`: the default time format (`formatPnlChartTime`) uses one `Intl.DateTimeFormat`
   instead of building one per call; recharts formats every row's time while it places the
   x-axis ticks, so a chart of a few thousand hourly rows spent about half a second on it.
+- `PnlChart`: recharts measured the x-axis label of every row in the DOM while it placed the
+  ticks, and again for the grid's vertical lines, which the chart does not draw. The grid now
+  places no vertical lines, and a chart of more than 200 points offers every n-th point's time
+  plus the last one as tick candidates (`pnlChartTimeTicks`). Up to 200 points the labels are
+  unchanged; above it the first and last labels and the label count stay, and the labels between
+  sit on nearby bucket times. A 4,392-row chart measured 5,688 labels on its first render and
+  now 128.
 
 ### Changed
 
