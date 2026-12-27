@@ -5,6 +5,7 @@ export interface CardProps {
   className?: string;
 }
 
+/** Square corners by design (first release): no `rounded-*` on cards. */
 export function Card({ children, className = "" }: CardProps) {
   return (
     <div

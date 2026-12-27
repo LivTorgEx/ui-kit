@@ -1,6 +1,8 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
+import type { ActionMenuEntry } from "../ActionMenu/ActionMenu";
+import type { IconComponent } from "../Icon/Icon";
 import { distinctFacets } from "../PickerParts/pickerOptions";
 import { PickerLines } from "../PickerParts/PickerLines";
 import { PickerPlaceholder } from "../PickerParts/PickerPlaceholder";
@@ -8,17 +10,20 @@ import type { PickerItemRow } from "../PickerParts/pickerRows";
 import {
   PickerShell,
   type PickerPopoverSize,
+  type PickerSize,
   type PickerVariant,
 } from "../PickerParts/PickerShell";
-import { usePickerOpen } from "../PickerParts/usePickerOpen";
-import { SymbolPickerPanel } from "./SymbolPickerPanel";
+import { SymbolPickerDialog } from "./SymbolPickerDialog";
+import type { SymbolPickerLeadingRow } from "./symbolPickerListRows";
 import type {
   SymbolPickerColumn,
   SymbolPickerFacetOption,
   SymbolPickerOption,
+  SymbolPickerPresentation,
 } from "./symbolPickerOptions";
+import { SymbolPickerPanel } from "./SymbolPickerPanel";
 import { selectionLines } from "./symbolPickerSelection";
-import type { SymbolPickerListRow } from "./symbolPickerView";
+import { useSymbolPickerOpen } from "./useSymbolPickerOpen";
 
 export type {
   SymbolPickerCell,
@@ -26,6 +31,7 @@ export type {
   SymbolPickerColumn,
   SymbolPickerFacetOption,
   SymbolPickerOption,
+  SymbolPickerPresentation,
 } from "./symbolPickerOptions";
 
 /**
@@ -34,8 +40,11 @@ export type {
  */
 export type SymbolPickerPopoverSize = PickerPopoverSize;
 
-/** Trigger look; both keep the 36px control height. */
+/** Trigger look; both keep the control height of `size`. */
 export type SymbolPickerVariant = PickerVariant;
+
+/** Trigger height: `md` the 36px Trade control (default), `sm` the 32px toolbar size. */
+export type SymbolPickerSize = PickerSize;
 
 export interface SymbolPickerBaseProps {
   /** The markets to pick from. Plain data: the picker never fetches or interprets values. */
@@ -59,12 +68,53 @@ export interface SymbolPickerBaseProps {
   block?: boolean;
   /** `text`: plain text in a header or toolbar (default). `field`: the kit field look, for forms and filters. */
   variant?: SymbolPickerVariant;
-  /** Popover width. Defaults to `default`. */
+  /** Trigger height: `md` (36px, default) or `sm` (32px, beside the `sm` buttons of a toolbar). */
+  size?: SymbolPickerSize;
+  /**
+   * `popover` (default): the panel opens under the trigger. `dialog`: the trigger shows a search
+   * icon at its end and opens a modal symbol search (full screen on small screens): the search
+   * field, provider and type chips, "Recent symbols", and rows with the description, type tag,
+   * provider and a "+N" that lists the same market (equal label and type) on other providers.
+   */
+  presentation?: SymbolPickerPresentation;
+  /**
+   * The trigger is a square icon-only button with this icon instead of the selection and the
+   * chevron (`popover`) or search icon (`dialog`), for a toolbar item such as "Compare or add
+   * symbol". `ariaLabel` names it and is its tooltip. With nothing to pick it is a disabled
+   * button.
+   */
+  triggerIcon?: IconComponent;
+  /** Popover width (`popover` presentation). Defaults to `default`. */
   popoverSize?: SymbolPickerPopoverSize;
+  /** Title of the `dialog` presentation. Defaults to "Symbol search". */
+  dialogTitle?: ReactNode;
   /** Accessible name of the trigger, for example when `label` is hidden. */
   ariaLabel?: string;
-  /** Called when the popover opens or closes (also when the picker turns static while open). */
+  /**
+   * Controlled open state of the popover or dialog; omit (`undefined`) for internal state. A
+   * static picker shows closed.
+   */
+  open?: boolean;
+  /**
+   * Called when the picker asks to open or close (also when it turns static while open). With
+   * `open` the owner applies the change.
+   */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * Search text. With `onQueryChange` it is controlled, and a close from inside (a pick, Esc or
+   * a click outside) clears it with `onQueryChange("")`. Without `onQueryChange` it is the text
+   * the search starts with each time the picker opens, for example a key typed on a chart.
+   */
+  query?: string;
+  /** Called with every search edit. */
+  onQueryChange?: (query: string) => void;
+  /** Caller content between the search field and the list, for example compare options. */
+  accessory?: ReactNode;
+  /**
+   * The actions of a market's "More" menu (`dialog` rows), for example "Add to a new pane". An
+   * empty list shows no menu on that row.
+   */
+  rowActions?: (option: SymbolPickerOption) => readonly ActionMenuEntry[];
   /**
    * Providers of the provider pane, in display order. Defaults to the distinct `option.provider`
    * values in first-seen order. The pane shows "All" and each provider with its market count for
@@ -151,14 +201,15 @@ function providerInstTypes(
 
 const NO_VALUES: readonly string[] = [];
 const NO_COLUMNS: readonly SymbolPickerColumn[] = [];
-const ALL_ROW: SymbolPickerListRow = { kind: "all" };
-const NONE_ROW: SymbolPickerListRow = { kind: "none" };
+const ALL_ROW: SymbolPickerLeadingRow = { kind: "all" };
+const NONE_ROW: SymbolPickerLeadingRow = { kind: "none" };
 
 /**
  * Market picker in the Trade style: a two-line trigger (market, then "provider · type") that
  * opens an exchange-style selector: a provider pane with counts, a search field, type tabs with
  * favorites and recents, and a sortable, virtualized market table with optional caller columns.
- * Single or multiple choice. Values are opaque and labels show exactly as given.
+ * The `dialog` presentation opens the same choice as a modal symbol search instead. Single or
+ * multiple choice. Values are opaque and labels show exactly as given.
  */
 export function SymbolPicker(props: SymbolPickerProps) {
   const {
@@ -171,9 +222,18 @@ export function SymbolPicker(props: SymbolPickerProps) {
     disabled = false,
     block = false,
     variant = "text",
+    size = "md",
+    presentation = "popover",
+    triggerIcon,
     popoverSize = "default",
+    dialogTitle = "Symbol search",
     ariaLabel,
+    open: openProp,
     onOpenChange,
+    query,
+    onQueryChange,
+    accessory,
+    rowActions,
     providers: providersProp,
     provider: providerProp,
     onProviderChange,
@@ -187,6 +247,7 @@ export function SymbolPicker(props: SymbolPickerProps) {
     columns = NO_COLUMNS,
   } = props;
   const listboxId = useId();
+  const searchRef = useRef<HTMLInputElement>(null);
   const [internalProvider, setInternalProvider] = useState<string | null>(null);
   const [internalInstType, setInternalInstType] = useState<string | null>(null);
   const [internalFavoritesView, setFavoritesView] = useState(false);
@@ -242,7 +303,12 @@ export function SymbolPicker(props: SymbolPickerProps) {
   const hasProviderChoice = !providerLocked && providers.length > 1;
   const isStatic = disabled || (!options.length && !hasProviderChoice);
 
-  const [open, setOpen] = usePickerOpen(isStatic, onOpenChange);
+  const [open, applyOpen] = useSymbolPickerOpen(isStatic, openProp, onOpenChange);
+  const setOpen = (next: boolean) => {
+    if (next === open) return;
+    applyOpen(next);
+    if (!next && query) onQueryChange?.("");
+  };
 
   const changeInstType = (next: string | null) => {
     if (next === activeInstType) return;
@@ -301,6 +367,66 @@ export function SymbolPicker(props: SymbolPickerProps) {
     <PickerPlaceholder text={placeholder} />
   );
 
+  const panel = (
+    <SymbolPickerPanel
+      presentation={presentation}
+      listboxId={listboxId}
+      ariaLabel={ariaLabel || label || "Markets"}
+      searchRef={searchRef}
+      query={query}
+      onQueryChange={onQueryChange}
+      accessory={accessory}
+      rowActions={rowActions}
+      options={options}
+      optionByValue={optionByValue}
+      multiple={props.multiple === true}
+      selectedValues={selectedValues}
+      leadingRow={leadingRow}
+      leadingSelected={selectedValues.length === 0}
+      placeholder={placeholder}
+      emptyText={emptyText}
+      paneProviders={paneProviders}
+      providerLocked={providerLocked}
+      provider={activeProvider}
+      onProviderChange={changeProvider}
+      instTypes={instTypes}
+      instType={activeInstType}
+      onInstTypeChange={changeInstType}
+      favoritesView={favoritesView}
+      onFavoritesViewChange={setFavoritesView}
+      favoriteValues={favoriteValues}
+      recentValues={recentValues}
+      onToggleFavorite={onToggleFavorite}
+      columns={columns}
+      onSelectRow={selectRow}
+    />
+  );
+
+  // An icon trigger stays a button (disabled while static); the field trigger shows the
+  // selection without a picker.
+  if (presentation === "dialog" && (!isStatic || triggerIcon !== undefined)) {
+    return (
+      <SymbolPickerDialog
+        label={label}
+        hint={hint}
+        error={error}
+        block={block}
+        variant={variant}
+        size={size}
+        icon={triggerIcon}
+        disabled={isStatic}
+        ariaLabel={ariaLabel}
+        open={open}
+        onOpenChange={setOpen}
+        selection={selection}
+        title={dialogTitle}
+        searchRef={searchRef}
+      >
+        {panel}
+      </SymbolPickerDialog>
+    );
+  }
+
   return (
     <PickerShell
       label={label}
@@ -308,40 +434,17 @@ export function SymbolPicker(props: SymbolPickerProps) {
       error={error}
       block={block}
       variant={variant}
+      size={size}
       popoverSize={popoverSize}
       pane={paneProviders !== null}
       ariaLabel={ariaLabel}
+      icon={triggerIcon}
       isStatic={isStatic}
       open={open}
       onOpenChange={setOpen}
       selection={selection}
     >
-      <SymbolPickerPanel
-        listboxId={listboxId}
-        ariaLabel={ariaLabel || label || "Markets"}
-        options={options}
-        optionByValue={optionByValue}
-        multiple={props.multiple === true}
-        selectedValues={selectedValues}
-        leadingRow={leadingRow}
-        leadingSelected={selectedValues.length === 0}
-        placeholder={placeholder}
-        emptyText={emptyText}
-        paneProviders={paneProviders}
-        providerLocked={providerLocked}
-        provider={activeProvider}
-        onProviderChange={changeProvider}
-        instTypes={instTypes}
-        instType={activeInstType}
-        onInstTypeChange={changeInstType}
-        favoritesView={favoritesView}
-        onFavoritesViewChange={setFavoritesView}
-        favoriteValues={favoriteValues}
-        recentValues={recentValues}
-        onToggleFavorite={onToggleFavorite}
-        columns={columns}
-        onSelectRow={selectRow}
-      />
+      {panel}
     </PickerShell>
   );
 }

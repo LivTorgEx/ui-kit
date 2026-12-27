@@ -56,6 +56,8 @@ The official design system and React component library for the
 | `MediaFrame`                               | Neutral frame around a native video or audio player; a fallback replaces it on error                             |
 | `Marquee`                                  | Running line (ticker): loops right to left at `speed` px/s, pauses on hover/focus, static with reduced motion    |
 | `TimeframePicker`                          | Chart header timeframes: favorites inline, a grouped menu of all with a check and favorite stars                 |
+| `Toolbar` / `ToolbarGroup`                 | `role="toolbar"` row or column, one Tab stop with roving arrow-key focus; `inline` or `floating`, `density`      |
+| `ToolbarSeparator`                         | Hairline between toolbar items or groups, across the toolbar's orientation                                       |
 
 ## Blocks
 
@@ -66,6 +68,29 @@ Complete domain blocks built from the components above, under `src/blocks/<domai
 | `GridPreviewPanel`       | grid   | Long/short grid metrics with current vs. after (or estimate) values |
 | `BotActionImpactPreview` | bot    | Expected grid, position, and other changes of a bot action          |
 | `BotActionReviewDialog`  | bot    | Two-step bot action dialog: inputs, then review with market header  |
+
+## Charts
+
+Data charts are a separate entry point, `@livtorgex/ui-kit/charts`, built on
+[recharts](https://recharts.github.io) (a peer dependency: install `recharts@3.11.3` in an app
+that uses the charts). The root entry `@livtorgex/ui-kit` never imports it, and recharts imports
+are allowed only under `src/charts`.
+
+| Component  | Description                                                                                                 |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
+| `PnlChart` | The PnL chart: change buckets summed into a zero-split PnL area plus toggleable series; `sparkline` variant |
+| `BarChart` | Ranked horizontal rows (label, detail badge, optional selection) or vertical columns; `signed` or `accent`  |
+
+```tsx
+import { PnlChart } from "@livtorgex/ui-kit/charts";
+
+<PnlChart rows={rows} height={280} periodSelector initialPeriod="7d" />;
+```
+
+`rows` are `PnlChartBucket`s: the platform's PnL chart rows (`time` in Unix ms, `pnl`, `min_pnl` /
+`max_pnl`, `fee`, `funding_fee`, `volume`, `long_pnl`, `short_pnl` as changes per bucket), so API
+rows pass unchanged. Colours come from the `--ltx-chart-*` tokens of `style.css`, with the dark
+values as fallbacks. The PnL line is profit above the dashed zero line and loss below it.
 
 Browse the live Storybook → **<https://ui.livtorgex.com>**
 
@@ -83,7 +108,8 @@ pnpm add github:LivTorgEx/ui-kit#main
 ```
 
 `react`, `react-dom`, and `tailwindcss` are peer dependencies — install them in
-your app if you haven't already.
+your app if you haven't already. `recharts` is a peer dependency as well; only the
+`@livtorgex/ui-kit/charts` entry uses it.
 
 ### Bundler / framework setup
 

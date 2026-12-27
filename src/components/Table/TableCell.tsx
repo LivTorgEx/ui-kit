@@ -9,6 +9,11 @@ export interface TableCellProps extends Omit<ComponentPropsWithoutRef<"td">, "wi
   align?: TableAlign;
   edge?: TableEdge;
   numeric?: boolean;
+  /**
+   * Keeps the content on one line. The column takes the full text width, and a table wider than
+   * its container scrolls sideways instead of wrapping the text.
+   */
+  nowrap?: boolean;
   /** Sets the column width when the table uses fixed layout. */
   width?: CSSProperties["width"];
 }
@@ -17,6 +22,7 @@ export function TableCell({
   align = "left",
   edge = "none",
   numeric = false,
+  nowrap = false,
   width,
   style,
   className,
@@ -27,7 +33,7 @@ export function TableCell({
     <td
       {...props}
       style={width === undefined ? style : { ...style, width }}
-      className={cn(tableCellVariants({ density, align, edge, numeric }), className)}
+      className={cn(tableCellVariants({ density, align, edge, numeric, nowrap }), className)}
     />
   );
 }

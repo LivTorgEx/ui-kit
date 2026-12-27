@@ -1,289 +1,785 @@
 import { Meta, ColorPalette, ColorItem, Typeset } from "@storybook/addon-docs/blocks";
+import { Bell, Settings, TrendingDown, TrendingUp } from "lucide-react";
+import { GridPreviewPanel } from "../blocks/grid/GridPreviewPanel/GridPreviewPanel";
+import { ActionMenu } from "../components/ActionMenu/ActionMenu";
+import { Alert } from "../components/Alert/Alert";
+import { Avatar } from "../components/Avatar/Avatar";
 import { Badge } from "../components/Badge/Badge";
 import { Button } from "../components/Button/Button";
 import { Card } from "../components/Card/Card";
-import { Alert } from "../components/Alert/Alert";
+import { Checkbox } from "../components/Checkbox/Checkbox";
+import { FilterChip } from "../components/FilterChip/FilterChip";
+import { Icon } from "../components/Icon/Icon";
+import { Input } from "../components/Input/Input";
+import { Kbd } from "../components/Kbd/Kbd";
+import { Logo } from "../components/Logo/Logo";
+import { Panel } from "../components/Panel/Panel";
+import { Popover, PopoverContent, PopoverTrigger } from "../components/Popover/Popover";
+import { StatTile } from "../components/StatTile/StatTile";
+import { StatusDot } from "../components/StatusDot/StatusDot";
+import { Tab } from "../components/Tabs/Tab";
+import { Tabs } from "../components/Tabs/Tabs";
+import { Text } from "../components/Text/Text";
+import { Tooltip } from "../components/Tooltip/Tooltip";
+import { ThemePair } from "../stories/ThemePair";
 
 <Meta title="Design System/Brand Book" />
 
 # LivTorgEx — Brand Book
 
-The complete reference for LivTorgEx visual identity, design tokens, and usage guidelines.
+The reference for the LivTorgEx visual identity and the rules the kit components follow. The
+tokens and component rules on this page come from the kit stylesheet
+(`@livtorgex/ui-kit/style.css`) and from the components. More detail: **Colors**,
+**Typography**, **Tokens**, **Logo** and **Trading Style** in this section.
+
+The examples render the kit components twice: in the light theme, and inside the `.dark` class in
+the dark theme. The light side shows the light theme only while the page has no `.dark` class
+(the Storybook theme set to light). The kit is dark-first for inputs, selects, panels, dialogs,
+menus and tabs: they look dark in both themes; see [Dark mode](#dark-mode).
 
 ---
 
 ## Logo
 
-### Symbol
+### Mark
 
-The LivTorgEx logo mark is a rounded square with a bold **"L"** in white on a `teal-500` background.
+The logo is the `Logo` component: an SVG mark with a square `viewBox`, drawn in `currentColor`
+on a background rectangle (`background`, `white` by default).
 
-<div className="flex items-center gap-8 my-6 flex-wrap">
-  <div className="flex flex-col items-center gap-2">
-    <div className="w-16 h-16 rounded-2xl bg-teal-500 flex items-center justify-center text-white font-bold text-2xl shadow-lg shadow-teal-500/30">
-      L
+<ThemePair>
+  <div className="flex flex-wrap items-end gap-8">
+    <div className="flex flex-col items-center gap-2">
+      <Logo width={64} height={64} background="transparent" className="text-slate-900 dark:text-white" />
+      <Text as="span" variant="caption" tone="muted">64 px</Text>
     </div>
-    <span className="text-xs text-gray-500 dark:text-gray-400">64px — default</span>
-  </div>
-  <div className="flex flex-col items-center gap-2">
-    <div className="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-teal-500/30">
-      L
+    <div className="flex flex-col items-center gap-2">
+      <Logo width={40} height={40} background="transparent" className="text-slate-900 dark:text-white" />
+      <Text as="span" variant="caption" tone="muted">40 px</Text>
     </div>
-    <span className="text-xs text-gray-500 dark:text-gray-400">40px — compact</span>
-  </div>
-  <div className="flex flex-col items-center gap-2">
-    <div className="w-8 h-8 rounded-lg bg-teal-500 flex items-center justify-center text-white font-bold text-sm shadow-sm shadow-teal-500/20">
-      L
+    <div className="flex flex-col items-center gap-2">
+      <Logo width={32} height={32} background="transparent" className="text-slate-900 dark:text-white" />
+      <Text as="span" variant="caption" tone="muted">32 px (minimum)</Text>
     </div>
-    <span className="text-xs text-gray-500 dark:text-gray-400">32px — small</span>
   </div>
-  <div className="flex flex-col items-center gap-2 p-4 rounded-xl bg-gray-900">
-    <div className="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center text-white font-bold text-lg">
-      L
-    </div>
-    <span className="text-xs text-gray-400">on dark</span>
-  </div>
-</div>
+</ThemePair>
 
 ### Wordmark
 
-The wordmark pairs the logo mark with **"LivTorgEx"** in Inter Bold.
+The wordmark pairs the mark with **"LivTorgEx"** in Inter Bold.
 
-<div className="flex items-center gap-3 my-6 p-5 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 w-fit">
-  <div className="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center text-white font-bold text-lg">
-    L
+<ThemePair>
+  <div className="flex items-center gap-3">
+    <Logo width={40} height={40} background="transparent" aria-hidden="true" className="text-slate-900 dark:text-white" />
+    <Text as="span" variant="heading" weight="bold" className="tracking-tight">LivTorgEx</Text>
   </div>
-  <span className="font-bold text-xl text-gray-900 dark:text-white tracking-tight">LivTorgEx</span>
-</div>
+</ThemePair>
 
 ### Guidelines
 
-- Never stretch or distort the logo mark
+- Render the mark with the `Logo` component; do not redraw it.
+- The colour comes from `currentColor`: a dark text colour (`text-slate-900`) on light
+  backgrounds, and `text-white` with `background="transparent"` on dark ones.
+- Never stretch or distort the logo mark: keep `width` equal to `height`. Do not rotate it or add
+  effects such as shadows or glows.
 - Maintain a clear-space equal to the logo height on all sides
-- Do not recolour the mark — only `teal-500` on white/dark backgrounds
 - Minimum size: 32 × 32 px
 
 ---
 
 ## Colors
 
-### Brand Palette
+Kit components use Tailwind v4's default palette (the OKLCH values below) and the hex tokens of
+`style.css`. Rules for each hue are on the **Colors** page.
+
+- **Brand colour: emerald.** The brand primary is emerald (`emerald-400`): primary buttons, focus
+  rings, pressed toggles and selection.
+- **Rose for errors, red for losses.** Invalid fields, danger buttons, error alerts, error toasts
+  and error messages are rose. Trading losses, negative PnL and negative numbers are red, as is
+  the short / sell direction (text, bars and sell buttons).
+
+### Palette
 
 <ColorPalette>
   <ColorItem
-    title="Brand Primary — Teal"
-    subtitle="Main accent: buttons, links, highlights"
+    title="Emerald — brand, actions and selection"
+    subtitle="Primary buttons, focus rings, pressed toggles, selected tabs, range inputs, profit"
     colors={{
-      "teal-400  #2dd4bf": "#2dd4bf",
-      "teal-500  #14b8a6": "#14b8a6",
-      "teal-600  #0d9488": "#0d9488",
+      "emerald-300": "oklch(84.5% 0.143 164.978)",
+      "emerald-400": "oklch(76.5% 0.177 163.223)",
+      "emerald-500": "oklch(69.6% 0.17 162.48)",
+      "emerald-950": "oklch(26.2% 0.051 172.552)",
     }}
   />
   <ColorItem
-    title="Brand Secondary — Emerald"
-    subtitle="Profit / success states"
+    title="Teal — links and accents"
+    subtitle="Text links, info alerts, Spinner, highlight stat tiles, success badges"
     colors={{
-      "emerald-400  #34d399": "#34d399",
-      "emerald-500  #10b981": "#10b981",
+      "teal-300": "oklch(85.5% 0.138 181.071)",
+      "teal-500": "oklch(70.4% 0.14 182.503)",
+      "teal-700": "oklch(51.1% 0.096 186.391)",
     }}
   />
   <ColorItem
-    title="Danger — Red"
-    subtitle="Loss / error / destructive actions"
+    title="Sky — info status"
+    subtitle="StatusDot info, info toasts, info notifications"
     colors={{
-      "red-400  #f87171": "#f87171",
-      "red-500  #ef4444": "#ef4444",
+      "sky-400": "oklch(74.6% 0.16 232.661)",
+      "sky-500": "oklch(68.5% 0.169 237.323)",
+      "sky-600": "oklch(58.8% 0.158 241.966)",
     }}
   />
   <ColorItem
-    title="Warning — Amber"
-    subtitle="Caution / pending states"
+    title="Red — losses, negative numbers and short"
+    subtitle="Loss badges and stat tiles, `loss` text, icons and bars (negative PnL and numbers), short / sell direction and `sell` buttons"
     colors={{
-      "amber-400  #fbbf24": "#fbbf24",
-      "amber-500  #f59e0b": "#f59e0b",
+      "red-400": "oklch(70.4% 0.191 22.216)",
+      "red-500": "oklch(63.7% 0.237 25.331)",
+      "red-700": "oklch(50.5% 0.213 27.518)",
+      "--trading-short-color": "#f87171",
+    }}
+  />
+  <ColorItem
+    title="Rose — errors, danger and invalid"
+    subtitle="Invalid fields, danger buttons, error alerts, toasts and messages, critical badges, `negative` text and icons"
+    colors={{
+      "rose-300": "oklch(81% 0.117 11.638)",
+      "rose-400": "oklch(71.2% 0.194 13.428)",
+      "rose-600": "oklch(58.6% 0.253 17.585)",
+    }}
+  />
+  <ColorItem
+    title="Amber — attention"
+    subtitle="Warning alerts and badges, TBA and popular badges"
+    colors={{
+      "amber-400": "oklch(82.8% 0.189 84.429)",
+      "amber-500": "oklch(76.9% 0.188 70.08)",
+      "amber-600": "oklch(66.6% 0.179 58.318)",
     }}
   />
 </ColorPalette>
 
-### Semantic Background Tokens
+### In components
+
+<ThemePair>
+  <div className="flex flex-wrap gap-2">
+    <Button variant="primary">Primary</Button>
+    <Button variant="secondary">Secondary</Button>
+    <Button variant="ghost">Ghost</Button>
+    <Button variant="danger">Danger</Button>
+    <Button variant="link">Link</Button>
+  </div>
+  <div className="flex flex-wrap gap-2">
+    <Button variant="secondary" pressed>Pressed</Button>
+    <Button variant="choice">Choice</Button>
+    <Button variant="choice-selected">Selected</Button>
+  </div>
+  <Input aria-label="Amount" placeholder="Focus shows the emerald ring" />
+  <Input aria-label="Invalid amount" error defaultValue="Invalid value" />
+  <div className="flex flex-wrap gap-4">
+    <Text as="span" variant="body-sm" tone="negative">
+      Error: order rejected
+    </Text>
+    <Text as="span" variant="body-sm" tone="loss">
+      −320.00 USDT
+    </Text>
+  </div>
+</ThemePair>
+
+### Surface tokens
+
+`style.css` sets `--background` and `--foreground` on `body`. It also defines `--border` and
+`--brand-primary` for the chart package (`@ltx-lab/chart`); no kit component reads them. The
+chart reads `--brand-primary` (teal 500) for its line and area series, drawing tools and price
+labels, and `--border` for its borders (the screenshot caption divider, the quick-add button).
+`--brand-primary` is the chart's colour, not the brand colour: the brand primary is emerald.
+Kit surfaces use gray classes: `Card` is gray-50 with a gray-200 border (dark: gray-900 with
+gray-700), `Panel` is gray-900 with a gray-700 border in both themes, and fields are `#0b0d0f`
+with a gray-700 border.
 
 <ColorPalette>
   <ColorItem
-    title="Surface — Light"
-    subtitle="Background, card, border"
-    colors={{
-      "--background  #f9fafb": "#f9fafb",
-      "--card  #ffffff": "#ffffff",
-      "--border  #e5e7eb": "#e5e7eb",
-    }}
+    title="Page — light"
+    subtitle="--background, --foreground"
+    colors={{ "--background": "#f9fafb", "--foreground": "#030712" }}
   />
   <ColorItem
-    title="Surface — Dark"
-    subtitle="Background, card, border"
+    title="Page — dark"
+    subtitle="--background, --foreground"
+    colors={{ "--background": "#030712", "--foreground": "#f9fafb" }}
+  />
+  <ColorItem
+    title="Read by the chart package"
+    subtitle="--border (light / dark): chart borders; --brand-primary (both themes): chart lines and areas"
     colors={{
-      "--background  #030712": "#030712",
-      "--card  #111827": "#111827",
-      "--border  #1f2937": "#1f2937",
+      "--border light": "#e5e7eb",
+      "--border dark": "#1f2937",
+      "--brand-primary": "#14b8a6",
     }}
   />
 </ColorPalette>
 
-### Gray Scale
+### Gray scale
 
 <ColorPalette>
   <ColorItem
     title="Neutral grays"
-    subtitle="Text, borders, backgrounds"
+    subtitle="Surfaces, borders and text; the kit uses every step"
     colors={{
-      "gray-50  #f9fafb": "#f9fafb",
-      "gray-100  #f3f4f6": "#f3f4f6",
-      "gray-200  #e5e7eb": "#e5e7eb",
-      "gray-400  #9ca3af": "#9ca3af",
-      "gray-500  #6b7280": "#6b7280",
-      "gray-700  #374151": "#374151",
-      "gray-800  #1f2937": "#1f2937",
-      "gray-900  #111827": "#111827",
-      "gray-950  #030712": "#030712",
+      "gray-50": "oklch(98.5% 0.002 247.839)",
+      "gray-100": "oklch(96.7% 0.003 264.542)",
+      "gray-200": "oklch(92.8% 0.006 264.531)",
+      "gray-300": "oklch(87.2% 0.01 258.338)",
+      "gray-400": "oklch(70.7% 0.022 261.325)",
+      "gray-500": "oklch(55.1% 0.027 264.364)",
+      "gray-600": "oklch(44.6% 0.03 256.802)",
+      "gray-700": "oklch(37.3% 0.034 259.733)",
+      "gray-800": "oklch(27.8% 0.033 256.848)",
+      "gray-900": "oklch(21% 0.034 264.665)",
+      "gray-950": "oklch(13% 0.028 261.692)",
     }}
   />
+  <ColorItem
+    title="Fixed darks"
+    subtitle="Field background (inputs, selects, field buttons); choice buttons"
+    colors={{ "field #0b0d0f": "#0b0d0f", "black": "#000000" }}
+  />
 </ColorPalette>
+
+---
+
+## Status and direction
+
+- `long` and `short` badges are only for position direction; they take `--trading-long-color`
+  and `--trading-short-color`. Instrument types such as `SWAP` and `SPOT`, and canceled or
+  expired orders, use `neutral`.
+- `Alert` variants: `info`, `success`, `warning`, `error`. `role` is unset by default: `"alert"`
+  for an urgent message, `"status"` for a non-urgent update.
+- `Text` and `Icon` tones `positive`, `negative`, `loss` and `warning` carry status in text:
+  `negative` (rose) is for errors and failed states, `loss` (red, the `Badge` `loss` shades) for
+  losses, negative PnL, negative numbers and the short / sell direction. `StatTile` pairs a trend
+  colour with an arrow and screen-reader text, so colour never carries meaning alone.
+- `Alert` `error`, error toasts, invalid fields and the `danger` button (destructive actions) are
+  rose; `Badge` `loss`, `StatTile` `loss`, the `ProgressBar` `loss` tone, the `sell` button (sell
+  and open-short orders) and the chart loss colours are red.
+
+<ThemePair>
+  <div className="flex flex-wrap gap-2">
+    <Badge variant="long">LONG</Badge>
+    <Badge variant="short">SHORT</Badge>
+    <Badge variant="neutral">SWAP</Badge>
+    <Badge variant="active">Active</Badge>
+    <Badge variant="profit">+12.4%</Badge>
+    <Badge variant="loss">−3.1%</Badge>
+    <Badge variant="success">Success</Badge>
+    <Badge variant="critical">Critical</Badge>
+    <Badge variant="warning">Warning</Badge>
+    <Badge variant="default">Default</Badge>
+    <Badge variant="tba">TBA</Badge>
+    <Badge variant="popular">Popular</Badge>
+  </div>
+  <div className="flex flex-wrap gap-4">
+    <StatusDot tone="positive" label="Positive" />
+    <StatusDot tone="warning" label="Warning" />
+    <StatusDot tone="negative" label="Negative" />
+    <StatusDot tone="info" label="Info" />
+    <StatusDot tone="neutral" label="Neutral" />
+  </div>
+  <div className="flex flex-wrap gap-4">
+    <Text as="span" variant="body-sm" tone="positive">
+      Positive
+    </Text>
+    <Text as="span" variant="body-sm" tone="negative">
+      Negative (error)
+    </Text>
+    <Text as="span" variant="body-sm" tone="loss">
+      Loss
+    </Text>
+    <Text as="span" variant="body-sm" tone="warning">
+      Warning
+    </Text>
+    <Text as="span" variant="body-sm" tone="muted">
+      Muted
+    </Text>
+  </div>
+  <div className="flex flex-col gap-2">
+    <Alert variant="info" title="Info">Market data is delayed.</Alert>
+    <Alert variant="success" title="Success">Strategy deployed.</Alert>
+    <Alert variant="warning" title="Warning">Margin is low.</Alert>
+    <Alert variant="error" title="Error">Something went wrong. Try again.</Alert>
+  </div>
+</ThemePair>
 
 ---
 
 ## Typography
 
-**Primary font:** [Inter](https://rsms.me/inter/) — Open Source, system-level rendering quality.
+**Font:** Inter, with the fallback `ui-sans-serif, system-ui, sans-serif`, set on `body` by
+`style.css`. The stylesheet does not load font files: the app loads Inter in the four weights the
+kit uses, 400, 500, 600 and 700 (see **Typography**).
 
 <Typeset
-  fontSizes={[12, 14, 16, 18, 20, 24, 30, 36, 48, 60, 72]}
+  fontSizes={[10, 11, 12, 14, 16, 18, 20, 24, 36]}
   fontWeight={400}
   sampleText="The quick brown fox jumps over the lazy dog"
   fontFamily="Inter, ui-sans-serif, system-ui, sans-serif"
 />
 
-### Weight Scale
+### Weights
 
-| Weight | Class | Usage |
-|--------|-------|-------|
-| 300 | `font-light` | Captions, secondary labels |
-| 400 | `font-normal` | Body text, descriptions |
-| 500 | `font-medium` | Navigation, emphasis |
-| 700 | `font-bold` | Headings, CTAs, numeric values |
+| Weight | Class           | Kit usage                                                              |
+| ------ | --------------- | ---------------------------------------------------------------------- |
+| 400    | `font-normal`   | Field values, field-style buttons, block buttons (clickable rows)      |
+| 500    | `font-medium`   | Field labels, sidebar navigation rows, filter chips, `Kbd`, `default` badges |
+| 600    | `font-semibold` | Buttons, badges, metric values (`StatTile`, `DataRow`)                 |
+| 700    | `font-bold`     | `tba` and `popular` badges, card titles and values, the wordmark       |
+| —      | `font-mono`     | Code, numeric fields and table cells, `inline` buttons, copied values  |
 
-### Type Scale
+### Type scale
 
-| Name | Size | Line Height | Usage |
-|------|------|-------------|-------|
-| `text-xs` | 12px | 16px | Labels, badges, table cells |
-| `text-sm` | 14px | 20px | Body secondary, helper text |
-| `text-base` | 16px | 24px | Body primary |
-| `text-lg` | 18px | 28px | Sub-headings |
-| `text-xl` | 20px | 28px | Section headings |
-| `text-2xl` | 24px | 32px | Page sub-titles |
-| `text-4xl` | 36px | 40px | Section titles |
-| `text-5xl` | 48px | 1 | Hero headings |
+The `Text` component carries the type scale; controls use `text-sm` (36 px fields, `md` buttons)
+and `text-xs` in the dense sizes. `text-[11px]` and `text-[10px]` are micro sizes for keys,
+`inline` buttons, menu hints and calendar day numbers.
 
-### Installation
+| `Text` variant     | Classes                               | Size  |
+| ------------------ | ------------------------------------- | ----- |
+| `display`          | `text-4xl tracking-tight`             | 36 px |
+| `heading`          | `text-xl`                             | 20 px |
+| `title`            | `text-lg`                             | 18 px |
+| `body` (default)   | `text-base`                           | 16 px |
+| `metric`           | `text-base tabular-nums`              | 16 px |
+| `body-sm`          | `text-sm`                             | 14 px |
+| `caption`          | `text-xs`                             | 12 px |
+| `label`            | `text-xs uppercase tracking-[0.12em]` | 12 px |
 
-```bash
-pnpm add @fontsource/inter
-```
-
-```ts
-import "@fontsource/inter/300.css";
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/500.css";
-import "@fontsource/inter/700.css";
-```
-
----
-
-## Spacing
-
-Based on Tailwind's 4px grid.
-
-| Token | px | Usage |
-|-------|----|-------|
-| `gap-1` | 4px | Tight inline gaps |
-| `gap-2` | 8px | Icon–label pairs |
-| `gap-3` | 12px | List items |
-| `gap-4` | 16px | Card internal sections |
-| `gap-6` | 24px | Component rows |
-| `gap-8` | 32px | Section blocks |
-| `gap-16` | 64px | Page sections |
-| `p-5` | 20px | Default card padding |
-| `p-6` | 24px | Spacious card padding |
-| `px-8 py-3.5` | 32/14px | Large button |
+<ThemePair>
+  <Text variant="display" weight="bold">Display</Text>
+  <Text variant="heading" weight="semibold">Heading</Text>
+  <Text variant="title" weight="semibold">Title</Text>
+  <Text variant="body">Body: deploy strategies without code.</Text>
+  <Text variant="metric" weight="semibold">24,810.52 USDT</Text>
+  <Text variant="body-sm" tone="muted">Body small: helper text and control labels.</Text>
+  <Text variant="caption" tone="muted">Caption: updated 2 minutes ago</Text>
+  <Text variant="label" tone="muted">Label · Active bots</Text>
+</ThemePair>
 
 ---
 
-## Border Radius
+## Shapes
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| `rounded-lg` | 8px | Inputs, chips |
-| `rounded-xl` | 12px | Buttons |
-| `rounded-2xl` | 16px | Cards, panels |
-| `rounded-full` | 9999px | Badges, avatars |
+Dialogs, panels and inputs are square for the first release. This is a deliberate choice for one
+consistent interface: no surface or input takes a `rounded-*` class (`rounded-none` only overrides
+a rounded base class). Field triggers are always square: no select, combobox or autocomplete has
+an option to round its trigger. Pills and circles stay round. The table lists every radius the
+kit components still use.
+
+| Shape       | Class                             | Value                  | Used by                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ----------- | --------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Square      | none (`rounded-none` to override) | 0                      | Dialogs, drawers, sheets, panels, cards, alerts, popovers, menus, dropdown lists, pickers, tooltips, toasts, floating toolbars, selection bars, code blocks, `ProgressBar` `appearance="background"`                                                                                                                                                                                                                                                                                                                                                           |
+| Square      | none (`rounded-none` to override) | 0                      | Inputs: text fields, input groups and addons, selects, combobox and autocomplete triggers, textareas, number, date, time and search fields, the command input                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Square      | `rounded="none"` (default)        | 0                      | Buttons: `Button`, `LoadingButton`, `Tab`, `NavTab`. `rounded="md"` is the one other option                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Small       | `rounded`                         | 4 px                   | `Checkbox`, `Kbd`, the check box of an `AutocompleteMultiselect` option, the star and remove buttons of `TimeframePicker` chips, `Skeleton` `stat-tile` bars, the `Panel` loading bars                                                                                                                                                                                                                                                                                                                                                                         |
+| Small       | `rounded-sm`                      | 4 px                   | `ColorPicker` swatches and colour previews; the focus outline of the `CollapsibleSection` header, `ResultList` and the `Table` sort header                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Medium      | `rounded-md`                      | 6 px                   | `Avatar` `shape="square"`, `ButtonLink` (default `rounded="md"`), `Button` `rounded="md"`, `SymbolPicker` filter chips, sidebar navigation rows, command menu rows, small `Calendar` arrows and day cells, the `AppShell` skip link, the `MediaFrame` video stage, `Skeleton` text bars and `card` bars                                                                                                                                                                                                                                                        |
+| Large       | `rounded-lg`                      | 8 px                   | Large `Calendar` arrows, `SkeletonBase` blocks                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Extra large | `rounded-xl`                      | 12 px                  | The `LeaderCard` "View Strategy" button                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Fully round | `rounded-full`                    | `calc(infinity * 1px)` | Badges, filter chips and their remove buttons, avatars (`circle`, the default), status dots and their pulse, switches (`ToggleField`, `ActionMenu` toggle rows), slider tracks, fills, ticks and thumbs, progress lines, timeline markers and dots, the large `Calendar` day number, `AutocompleteMultiselect` chips, their remove buttons, the overflow count and the clear button, the `ColorPicker` toolbar colour bar, the `SymbolView` selected pulse, the `LeaderCard` slots pill and dot, skeleton pills (`SkeletonWorkerItem`, `SkeletonStrategyCard`) |
+| Inherited   | `rounded-[inherit]`               | —                      | The `LoadingButton` sweep, which follows the button's corners                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Chart       | recharts `radius`                 | 4 px                   | `BarChart` bars: the top corners of columns, all corners of rows                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+
+### Kept rounded for now
+
+These items keep their radius for now. With the table above, this lists every radius in the kit,
+the apps and the chart:
+
+- **Kit:** the `MediaFrame` video stage, the `Skeleton` and `SkeletonBase` blocks, the `AppShell`
+  skip link, the `LeaderCard` "View Strategy" button, the large `Calendar` arrows, the
+  `SymbolPicker` filter chips, and the `ButtonLink` default (`rounded="md"`).
+- **Apps:** the Buy/Sell toggle box (`OrderPanel`), the sidebar navigation rows, the lead bot actions menu rows, and the no-account icon tile.
+- **Apps, also still rounded:** `rounded-sm` set on the `ProgressBar` (`appearance="background"`)
+  of the trading-app grid ladder (`TradingBotGridLadderTable`) and the lead bot drawer
+  (`LeadBotDetailDrawer`); `rounded` on the signal status tag (`TradingSignalLogsDrawer`), the
+  dev login labels (`DevLoginModal`, `DevLogin`) and the expand button in `LeadBotsTable`;
+  `rounded-md` on the collapsed trading-app sidebar logo tile; `rounded-lg` on the trading-lead
+  sidebar navigation rows; `rounded-xl` on the trading-app not-found page buttons and the
+  trading-lead sidebar logo tile. App status pills, chips, status dots, spinners and circular icon
+  tiles and buttons use `rounded-full`.
+- **Chart:** the canvas graphics the chart package draws itself.
+
+Icon glyphs draw their own rounded shapes with SVG `rx`; that is part of the glyph, not a CSS
+radius.
+
+<ThemePair>
+  <div className="grid gap-3 sm:grid-cols-2">
+    <Card>
+      <Text variant="body-sm" weight="semibold">Card</Text>
+      <Text variant="caption" tone="muted">Square</Text>
+    </Card>
+    <Panel padding="sm" title="Panel">
+      <Text variant="caption" tone="muted">Square</Text>
+    </Panel>
+  </div>
+  <Alert variant="info">Alerts are square.</Alert>
+  <div className="flex flex-wrap items-center gap-2">
+    <Input aria-label="Square input" placeholder="Input" />
+  </div>
+  <div className="flex flex-wrap items-center gap-2">
+    <Button>Button (default)</Button>
+    <Button variant="secondary" rounded="md">rounded="md"</Button>
+  </div>
+  <div className="flex flex-wrap items-center gap-3">
+    <Checkbox aria-label="Checkbox" defaultChecked />
+    <Kbd>⌘K</Kbd>
+    <Avatar shape="square">LT</Avatar>
+    <Avatar>LT</Avatar>
+    <Badge variant="profit">Badge</Badge>
+    <FilterChip label="Filter chip" onRemove={() => {}} />
+    <StatusDot tone="positive" label="Status dot" />
+  </div>
+</ThemePair>
 
 ---
 
 ## Shadows
 
-| Token | Usage |
-|-------|-------|
-| `shadow-sm shadow-teal-500/20` | Primary button subtle glow |
-| `shadow-lg shadow-teal-500/5` | Card hover lift |
-| `shadow-2xl shadow-teal-500/30` | Featured/highlighted card |
+Floating surfaces use Tailwind's neutral shadows; no kit shadow is coloured (no glow). `Card`,
+`Panel`, `Alert`, fields and buttons take no shadow (the primary button sets `shadow-none`); the
+two card exceptions are in the table.
+
+| Class        | Used by                                                                                              |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| `shadow`     | `Slider` thumbs                                                                                      |
+| `shadow-lg`  | Popovers, tooltips, toasts, floating toolbars, selection bars, the file drop overlay, chart tooltips |
+| `shadow-lg`  | Cards: the `featured` `StrategyCard`, and `LeaderCard` on hover (`hover:shadow-lg`)                  |
+| `shadow-xl`  | The calendar statistics tooltip                                                                      |
+| `shadow-2xl` | Dialogs, drawers, dropdown menus and `ActionMenu`, select lists                                      |
+
+<ThemePair>
+  <div className="flex flex-wrap items-center gap-2">
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="secondary" size="sm">Popover · shadow-lg</Button>
+      </PopoverTrigger>
+      <PopoverContent>
+        <div className="p-3">
+          <Text variant="body-sm">A square popover with a neutral shadow.</Text>
+        </div>
+      </PopoverContent>
+    </Popover>
+    <Tooltip content="Tooltip · shadow-lg">
+      <Button variant="secondary" size="sm">Tooltip</Button>
+    </Tooltip>
+    <ActionMenu
+      label="Menu · shadow-2xl"
+      renderTrigger={() => <Button variant="secondary" size="sm">Menu · shadow-2xl</Button>}
+      items={[
+        { kind: "action", id: "edit", label: "Edit", onSelect: () => {} },
+        { kind: "action", id: "duplicate", label: "Duplicate", onSelect: () => {} },
+      ]}
+    />
+  </div>
+</ThemePair>
+
+---
+
+## Spacing
+
+Based on Tailwind's 4 px grid. The gaps and paddings the kit components use:
+
+| Token     | px  | Kit usage                                                                                                                         |
+| --------- | --- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `gap-0.5` | 2   | Sidebar navigation lists, menu shortcut keys, stat tile trends                                                                    |
+| `gap-1`   | 4   | Tab rows, badge icon and text, filter chips, `link` and `text` (`xs`) button icon and label, timeline actions, the pagination row |
+| `gap-1.5` | 6   | `Input` and `Select` label to field, multiselect chips                                                                            |
+| `gap-2`   | 8   | Chip lists, `LoadingButton` icon and label, the timeline end slot (time and actions), the pagination page-size group              |
+| `gap-3`   | 12  | Alert icon to text, sidebar row icon to label                                                                                     |
+| `gap-4`   | 16  | Dialog header, confirmation form                                                                                                  |
+| `gap-6`   | 24  | Sidebar navigation sections, page header from `sm`                                                                                |
+| `p-3`     | 12  | `StatTile`, `DataRow`, toasts, code blocks                                                                                        |
+| `p-4`     | 16  | `Alert`, `Panel` `padding="sm"`                                                                                                   |
+| `p-5`     | 20  | `Card`                                                                                                                            |
+| `p-6`     | 24  | `Panel` `padding="md"` (default)                                                                                                  |
+| `p-8`     | 32  | `Panel` `padding="lg"`                                                                                                            |
+
+`Button` sets no gap of its own except `gap-1` on the `link` and `text` (`xs`) variants. The
+other labelled fields (`TextField`, `PasswordField`, `SelectField`, `TextareaField`,
+`GroupButton`, `DateRangeField`, the pickers and the autocompletes) space their label with a
+bottom margin (`fieldLabelVariants`): `mb-2` (8 px) at `md`, `mb-1.5` (6 px) at `sm` and `mb-1`
+(4 px) at `xs`.
+
+<ThemePair layout="stacked">
+  <div className="grid gap-3 sm:grid-cols-3">
+    <Panel padding="sm" title="padding sm · p-4">
+      <Text variant="caption" tone="muted">16 px</Text>
+    </Panel>
+    <Panel padding="md" title="padding md · p-6">
+      <Text variant="caption" tone="muted">24 px (default)</Text>
+    </Panel>
+    <Panel padding="lg" title="padding lg · p-8">
+      <Text variant="caption" tone="muted">32 px</Text>
+    </Panel>
+  </div>
+</ThemePair>
+
+---
+
+## Density for trading screens
+
+- **Control heights.** One control standard, the Trade control: every field and select is 36 px
+  (`h-9`, `text-sm`), and `Button` defaults to `md` (36 px; `lg` is the same). The dense sizes are
+  for toolbars and panel tabs: `sm` 32 px and `xs` 28 px (`text-xs`); `2xs` 24 px fits a chart axis
+  row and `3xs` 20 px the price-axis corner. `Tab`, `TabDropdown` and `NavTabs` default to `sm`.
+- **Tables and toolbars.** `Table` `density="dense"` halves the cell padding (`py-3` to `py-1.5`;
+  header cells `py-2`); `Toolbar` `density="compact"` tightens its gaps and padding.
+- **Numbers.** Only a `TextField` with `type="number"` inside an `InputGroup` is monospace and
+  right-aligned; other fields are not (`TextField` `monospace` sets the monospace font only).
+  `TableCell` `numeric` cells are monospace, and the `metric` text variant uses tabular figures.
+- **One line.** Keep controls on one compact line. Show state in a spinner or a tooltip, not in
+  badges, hint text or notes.
+
+<ThemePair layout="stacked">
+  <div className="flex flex-wrap items-end gap-2">
+    <Button size="3xs">3xs · 20</Button>
+    <Button size="2xs">2xs · 24</Button>
+    <Button size="xs">xs · 28</Button>
+    <Button size="sm">sm · 32</Button>
+    <Button size="md">md · 36</Button>
+    <Button variant="icon" size="sm" aria-label="Settings"><Icon icon={Settings} size="sm" tone="current" /></Button>
+  </div>
+  <Tabs ariaLabel="Order type">
+    <Tab selected={false}>Limit</Tab>
+    <Tab selected>Market</Tab>
+    <Tab selected={false}>Trigger</Tab>
+  </Tabs>
+</ThemePair>
+
+---
+
+## Icons
+
+`Icon` renders a glyph at a kit size and tone. It is `aria-hidden` unless it has an
+`aria-label`.
+
+| Size  | Class         | px | Usage                                                      |
+| ----- | ------------- | -- | ---------------------------------------------------------- |
+| `2xs` | `h-3 w-3`     | 12 | Dense chart sizes, such as a fly-out chevron or a menu caret |
+| `xs`  | `h-3.5 w-3.5` | 14 | Dense chart sizes                                          |
+| `sm`  | `h-4 w-4`     | 16 | Toolbars and menus                                         |
+| `md`  | `h-5 w-5`     | 20 | Default                                                    |
+| `lg`  | `h-6 w-6`     | 24 | —                                                          |
+
+Tones: `current` (the parent's colour, so an icon in a `Button` follows its states), `default`,
+`dark`, `muted`, `subtle`, `inverse`, `positive`, `negative` (rose, errors), `loss` (red, losses
+and the short / sell direction), `warning`.
+
+<ThemePair>
+  <div className="flex flex-wrap items-end gap-4">
+    <Icon icon={Settings} size="2xs" />
+    <Icon icon={Settings} size="xs" />
+    <Icon icon={Settings} size="sm" />
+    <Icon icon={Settings} size="md" />
+    <Icon icon={Settings} size="lg" />
+  </div>
+  <div className="flex flex-wrap items-center gap-4">
+    <Icon icon={Bell} tone="default" />
+    <Icon icon={Bell} tone="muted" />
+    <Icon icon={Bell} tone="subtle" />
+    <Icon icon={TrendingUp} tone="positive" />
+    <Icon icon={Bell} tone="negative" />
+    <Icon icon={TrendingDown} tone="loss" />
+    <Icon icon={Bell} tone="warning" />
+  </div>
+</ThemePair>
+
+---
+
+## Motion
+
+- Controls change colour on hover and focus with `transition-colors`; durations stay between
+  100 and 200 ms.
+- Dropdown menus, `ActionMenu` and select lists enter in 140 ms (`cubic-bezier(0.16, 1, 0.3, 1)`,
+  a 5 px slide and a 0.98 scale) and leave in 100 ms. With `prefers-reduced-motion: reduce` they
+  do not animate.
+- Loading: `Skeleton` pulses, `Spinner` spins. Live pulses (`StatusDot` `pulse`, the selected
+  market) run only without reduced motion; the `LoadingButton` sweep and the `Marquee` stop with
+  reduced motion.
+- Emphasis rules (one accent per panel, no motion on static metrics) are on the **Trading Style**
+  page.
+
+---
+
+## Layout
+
+- **Breakpoints** are Tailwind's defaults. Components switch layout at `sm` (640 px); `AppShell`
+  shows its sticky sidebar from `lg` and a left `Drawer` below.
+- **Dialogs** are `sm` 460 px, `md` 520 px or `lg` 760 px wide (within the viewport).
+  `fullScreen="auto"` makes a dialog full screen below `sm`, `"always"` on every screen, both with
+  safe-area insets. `height="fixed"` keeps one height while the content changes.
+- **Drawers** open from a side from `sm` up and as a bottom sheet below it
+  (`mobileLayout="sheet"`, the default).
+- **Overflow scrolls.** A `Tabs` row scrolls sideways when its tabs do not fit; a `Toolbar` with
+  `scroll` shows arrow buttons at its ends; `NavTabs` moves the tabs that do not fit into a "More"
+  menu.
+- **Overlays** stay inside the viewport and clear the app's fixed bars (`OverlayInsetsProvider`).
+  Inside a `Dialog`, popovers and menus render in the dialog.
+
+---
+
+## Dark mode
+
+- The `.dark` class on any ancestor turns on the `dark:` styles. `.dark` also sets
+  `color-scheme: dark` and the dark token values. Storybook starts in the dark theme.
+- Light and dark styles: the `secondary`, `ghost`, `icon`, `icon-ghost`, `link` and `tab-pill`
+  buttons, `Badge`, `Card`, `Alert`, `Text`, `Icon`, `StatTile`, `DataRow`, `PopoverContent`,
+  `Drawer`, toasts, `FilterChip`, `Avatar`, `Kbd`.
+- One look in both themes: the `primary` (emerald), `danger` (rose) and `sell` (red) buttons.
+- Dark-first: inputs, selects, panels, dialogs, menus and tabs have no light styles and look
+  dark in both themes: `Input`, `Select` and its list, field controls (`variant="default"`;
+  `variant="trading"` has light styles), `Panel`, `Dialog`, dropdown menus and `ActionMenu`,
+  `CommandDialog`, `Tabs`, and the `field`, `choice`, `tab` and `text` button variants.
+
+---
+
+## Chart colours
+
+Charts outside the candle chart use recharts through `@livtorgex/ui-kit/charts`, and every PnL
+chart is the one `PnlChart`. It draws the cumulative PnL as an area split at a dashed zero line
+(profit above, loss below). Its series are labelled PnL, Max PnL, Min PnL, Fee, Funding fee,
+Volume, Volume Accum, Long PnL and Short PnL; Volume, Volume Accum, Long PnL, Short PnL and
+Funding fee start hidden. Fee is the running sum of the bucket fees as the rows give them, drawn
+in the loss colour. The charts take their colours from the `--ltx-chart-*` tokens, with the dark
+values as fallbacks.
+
+<ColorPalette>
+  <ColorItem
+    title="Chart — light"
+    subtitle="profit, loss, long, short, funding, volume, grid, axis"
+    colors={{
+      "profit": "#059669",
+      "loss": "#ef4444",
+      "long": "#065f46",
+      "short": "#991b1b",
+      "funding": "#d97706",
+      "volume": "#2563eb",
+      "grid": "#e5e7eb",
+      "axis": "#6b7280",
+    }}
+  />
+  <ColorItem
+    title="Chart — dark"
+    subtitle="profit, loss, long, short, funding, volume, grid, axis"
+    colors={{
+      "profit": "#34d399",
+      "loss": "#f87171",
+      "long": "#047857",
+      "short": "#b91c1c",
+      "funding": "#fbbf24",
+      "volume": "#60a5fa",
+      "grid": "#1f2937",
+      "axis": "#9ca3af",
+    }}
+  />
+</ColorPalette>
+
+The full token list (muted variants, crosshair, dot ring) is on the **Tokens** page.
+
+---
+
+## Accessibility
+
+- Most focus rings are emerald `ring-emerald-400/60` on `focus-visible`:
+  - 2 px (`ring-2`) on links (`TextLink`, `Breadcrumbs`, the `link` button), sidebar rows,
+    `FilterChip` remove buttons, stat tiles, table sort headers, the `CollapsibleSection` header,
+    `ResultList`, copy buttons and colour swatches. The `AppShell` skip link adds a 2 px offset
+    (`ring-offset-2 ring-offset-gray-950`).
+  - 2 px inset (`ring-2 ring-inset`) on `NavTabs` tabs, code blocks, an `AttachmentTile` that
+    opens, the `Lightbox` stage and the `Marquee`.
+  - 1 px inset (`ring-1 ring-inset`) on dropdown menu, select list, `ActionMenu` and
+    `DateRangeField` preset rows, and the `ActionMenu` favourite star.
+  - 1 px, not inset (`ring-1`), on the `TimeframePicker` chip star and remove buttons.
+  - The `EmojiPicker` highlighted emoji has a 1 px inset ring while the list has focus
+    (`group-focus`, not `focus-visible`).
+- Other focus styles on `focus-visible`: `Checkbox`, the small `Calendar` arrows, selectable
+  calendar days and `Slider` thumbs use `ring-2 ring-emerald-400/40`; the `field` button an
+  emerald border with `ring-2 ring-emerald-400/20`; `InputGroupAddon` and `GroupButton` buttons a
+  2 px inset `ring-emerald-400`; the `text` button a 1 px `ring-teal-500`; the
+  `CalendarStatsPanel` info button a 1 px `ring-gray-400`; a clickable `NotificationItem` a 2 px
+  `outline-sky-400` inset by 2 px (`outline-offset-[-2px]`).
+- `Input`, `Select` and the field controls show an emerald border and
+  `ring-2 ring-emerald-400/20` on `focus` (not only `focus-visible`); invalid, a rose border and
+  `ring-rose-400/20`. `InputGroup` changes only its border colour on focus: emerald (gray-500
+  for `variant="trading"` in the dark theme), rose when invalid.
+- Toggle buttons use `pressed`, which sets `aria-pressed`.
+- Decorative icons are `aria-hidden`: `Icon` without `aria-label`, the `Badge` icon.
+- A tooltip never holds the only copy of important information.
+- `AppShell` has a skip link to `<main>`.
+
+---
+
+## Using the kit
+
+- Use the kit components directly. Do not wrap them in app components; if the kit lacks
+  something, add it to the kit.
+- In apps, utility classes control layout only (grid, flex, spacing). Typography, colours,
+  borders and backgrounds come from the kit components; `className` on a kit component is for a
+  small presentation override.
+- Class variants use `cva`, composed with `cn`.
+- Shared libraries, such as the chart, show no pop-ups of their own: they pass messages to the
+  app through typed callbacks, and the app shows them with its own toasts.
 
 ---
 
 ## Components in Context
 
-A real-world example of how components compose together on a dark trading surface.
+The kit components composed on a trading surface.
 
-<div className="dark my-6">
-  <div className="bg-gray-950 p-8 rounded-2xl flex flex-col gap-6">
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-lg bg-teal-500 flex items-center justify-center text-white font-bold text-sm">L</div>
-        <span className="font-bold text-white">LivTorgEx</span>
-      </div>
-      <div className="flex gap-2">
-        <Badge variant="active">Live</Badge>
-        <Badge variant="profit">+12.4%</Badge>
-      </div>
+<ThemePair layout="stacked">
+  <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex items-center gap-3">
+      <Logo width={32} height={32} background="transparent" aria-hidden="true" className="text-slate-900 dark:text-white" />
+      <Text as="span" weight="bold">LivTorgEx</Text>
     </div>
-
-    <div className="grid grid-cols-3 gap-3">
-      <Card className="p-4">
-        <p className="text-xs text-gray-400 mb-1">Portfolio Value</p>
-        <p className="text-xl font-bold text-white">$24,810</p>
-        <p className="text-xs text-emerald-400 mt-1">↑ $312 today</p>
-      </Card>
-      <Card className="p-4">
-        <p className="text-xs text-gray-400 mb-1">Active Bots</p>
-        <p className="text-xl font-bold text-white">7</p>
-        <p className="text-xs text-gray-400 mt-1">3 exchanges</p>
-      </Card>
-      <Card className="p-4">
-        <p className="text-xs text-gray-400 mb-1">Win Rate</p>
-        <p className="text-xl font-bold text-white">68.2%</p>
-        <p className="text-xs text-red-400 mt-1">↓ 1.3% this week</p>
-      </Card>
-    </div>
-
-    <Alert variant="info" title="Market Update">
-      BTC volatility is elevated. Consider reducing leverage on open positions.
-    </Alert>
-
-    <div className="flex gap-3">
-      <Button variant="primary" size="md">Deploy Strategy</Button>
-      <Button variant="secondary" size="md">View Analytics</Button>
-      <Button variant="ghost" size="md">Settings</Button>
+    <div className="flex gap-2">
+      <Badge variant="active">Live</Badge>
+      <Badge variant="profit">+12.4%</Badge>
     </div>
   </div>
-</div>
+  <div className="grid gap-3 sm:grid-cols-3">
+    <StatTile label="Portfolio value" value="$24,810" trend={{ direction: "up", value: "+$312" }} comparisonLabel="today" />
+    <StatTile label="Active bots" value="7" />
+    <StatTile label="Win rate" value="68.2%" trend={{ direction: "down", value: "−1.3%" }} comparisonLabel="this week" />
+  </div>
+  <Tabs ariaLabel="Order type">
+    <Tab selected={false}>Limit</Tab>
+    <Tab selected>Market</Tab>
+  </Tabs>
+  <div className="grid gap-3 sm:grid-cols-2">
+    <GridPreviewPanel
+      direction="long"
+      mode="comparison"
+      rows={[
+        { label: "Orders", current: "8", after: "12" },
+        { label: "Order distance", current: "1.0%", after: "0.8%" },
+        { label: "Position", current: "1,000 USDT", after: "1,240 USDT" },
+      ]}
+    />
+    <GridPreviewPanel
+      direction="short"
+      mode="comparison"
+      rows={[
+        { label: "Orders", current: "6", after: "6" },
+        { label: "Order distance", current: "1.2%", after: "1.2%" },
+        { label: "Position", current: "640 USDT", after: "640 USDT" },
+      ]}
+    />
+  </div>
+  <Input aria-label="Amount, USDT" placeholder="Amount, USDT" />
+  <Alert variant="info" title="Market Update">BTC volatility is elevated. Consider reducing leverage on open positions.</Alert>
+  <div className="flex flex-wrap gap-3">
+    <Button variant="primary">Deploy Strategy</Button>
+    <Button variant="secondary">View Analytics</Button>
+    <Button variant="ghost">Settings</Button>
+  </div>
+</ThemePair>
 
 ---
 

@@ -19,7 +19,7 @@ export const Large: Story = { args: { size: "lg" } };
 
 export const AllSizes: Story = {
   render: () => (
-    <div className="flex items-center gap-6 p-6 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800">
+    <div className="flex items-center gap-6 p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
       <div className="flex flex-col items-center gap-2">
         <Spinner size="sm" />
         <span className="text-xs text-gray-500">sm</span>

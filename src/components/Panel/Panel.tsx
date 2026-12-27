@@ -1,9 +1,9 @@
 import { cn } from "../../utils/cn";
+import { DefaultSkeleton } from "./DefaultSkeleton";
 import { EmptyState } from "./EmptyState";
 import type { ReactNode } from "react";
 
 type PanelPadding = "none" | "sm" | "md" | "lg";
-type PanelRadius = "none" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
 
 export interface PanelProps {
   children?: ReactNode;
@@ -12,8 +12,6 @@ export interface PanelProps {
   legend?: ReactNode;
   className?: string;
   padding?: PanelPadding;
-  /** Corner radius. Defaults to square. */
-  rounded?: PanelRadius;
 
   loading?: boolean;
   skeleton?: ReactNode;
@@ -33,33 +31,12 @@ const paddingMap: Record<PanelPadding, string> = {
   lg: "p-8",
 };
 
-const roundedMap: Record<PanelRadius, string> = {
-  none: "rounded-none",
-  sm: "rounded-sm",
-  md: "rounded-md",
-  lg: "rounded-lg",
-  xl: "rounded-xl",
-  "2xl": "rounded-2xl",
-  "3xl": "rounded-3xl",
-};
-
-function DefaultSkeleton() {
-  return (
-    <div className="space-y-3">
-      <div className="h-4 w-1/3 animate-pulse bg-gray-800 rounded" />
-      <div className="h-3 w-2/3 animate-pulse bg-gray-800 rounded" />
-      <div className="h-3 w-1/2 animate-pulse bg-gray-800 rounded" />
-    </div>
-  );
-}
-
 export function Panel({
   children,
   title,
   legend,
   className,
   padding = "md",
-  rounded = "none",
   loading = false,
   skeleton,
   skeletonCount = 3,
@@ -87,11 +64,11 @@ export function Panel({
     body = children;
   }
 
+  // Square corners by design (first release): panels take no `rounded-*`.
   const panelClassName = cn(
     "flex flex-col border border-gray-700 bg-gray-900",
     legend !== undefined && legend !== null && "min-w-0",
     paddingMap[padding],
-    roundedMap[rounded],
     className,
   );
   const content = (

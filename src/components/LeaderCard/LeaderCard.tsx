@@ -41,8 +41,9 @@ export function LeaderCard({
   const slots = Math.max(0, maxSubscribers - subscriberCount);
   const isFull = slots === 0;
 
+  // Square corners by design (first release): no `rounded-*` on the card or its stat blocks.
   return (
-    <div className="group relative flex flex-col bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden hover:border-teal-500/60 transition-all duration-200 hover:shadow-lg hover:shadow-teal-900/20">
+    <div className="group relative flex flex-col bg-gray-900 border border-gray-800 overflow-hidden hover:border-teal-500/60 transition-all duration-200 hover:shadow-lg">
       {/* Gradient accent strip */}
       <div className="h-1 w-full bg-gradient-to-r from-teal-500 via-cyan-400 to-blue-500" />
 
@@ -61,13 +62,13 @@ export function LeaderCard({
 
         {/* Stats row */}
         <div className="grid grid-cols-2 gap-2 mt-auto">
-          <div className="bg-gray-800/60 rounded-xl p-3">
+          <div className="bg-gray-800/60 p-3">
             <p className="text-[10px] uppercase tracking-wide text-gray-500 mb-1">APR</p>
             <p className={`text-lg font-bold ${apr > 0 ? "text-emerald-400" : "text-gray-400"}`}>
               {formatPct(apr)}
             </p>
           </div>
-          <div className="bg-gray-800/60 rounded-xl p-3">
+          <div className="bg-gray-800/60 p-3">
             <p className="text-[10px] uppercase tracking-wide text-gray-500 mb-1">Total PnL</p>
             <p className={`text-lg font-bold ${pnlColor(pnl)}`}>{formatPnl(pnl)}</p>
           </div>
@@ -78,12 +79,12 @@ export function LeaderCard({
           <span
             className={`inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full font-medium ${
               isFull
-                ? "bg-red-900/40 text-red-400 border border-red-800/60"
+                ? "bg-amber-900/40 text-amber-400 border border-amber-800/60"
                 : "bg-teal-900/40 text-teal-400 border border-teal-800/60"
             }`}
           >
             <span
-              className={`inline-block w-1.5 h-1.5 rounded-full ${isFull ? "bg-red-400" : "bg-teal-400"}`}
+              className={`inline-block w-1.5 h-1.5 rounded-full ${isFull ? "bg-amber-400" : "bg-teal-400"}`}
             />
             {isFull ? "Community Full" : `${slots} slots available`}
           </span>

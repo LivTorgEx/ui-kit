@@ -93,6 +93,14 @@ export interface CredentialPickerBaseProps {
    */
   triggerLayout?: CredentialPickerTriggerLayout;
   /**
+   * With `triggerLayout="inline"`: line 2's details ("provider · detail" and the plain trigger
+   * cells) read first and are cut only at their end; the labeled trigger cells after them take
+   * the room left, keep their tones, and are cut at their end or left out when the line is full,
+   * for example in a narrow chart tile among several. Defaults to `false`: the labeled cells never
+   * truncate and the details give way. The `side` layout has no labeled cells on line 2.
+   */
+  triggerDetailsFirst?: boolean;
+  /**
    * Trigger cells that replace the default ones (the shown account's `cells`, or `allCells` for
    * "All credentials"), for example live values; the list keeps `option.cells`. With several
    * accounts selected only these cells show.
@@ -164,6 +172,7 @@ export function CredentialPicker(props: CredentialPickerProps) {
     columns = NO_COLUMNS,
     triggerColumns = NO_TRIGGER_COLUMNS,
     triggerLayout = "inline",
+    triggerDetailsFirst = false,
     triggerCells,
   } = props;
   const listboxId = useId();
@@ -249,7 +258,7 @@ export function CredentialPicker(props: CredentialPickerProps) {
       isStatic={isStatic}
       open={open}
       onOpenChange={setOpen}
-      selection={<CredentialPickerSelection trigger={trigger} />}
+      selection={<CredentialPickerSelection trigger={trigger} detailsFirst={triggerDetailsFirst} />}
     >
       <CredentialPickerPanel
         listboxId={listboxId}

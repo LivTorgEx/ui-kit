@@ -1,5 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { ActionMenuEntry } from "../ActionMenu/ActionMenu";
+import { Button } from "../Button/Button";
+import { Text } from "../Text/Text";
 import {
   SymbolPicker,
   type SymbolPickerCell,
@@ -28,7 +31,7 @@ function sampleCells(price: number, change: number): Record<string, SymbolPicker
     change: {
       display: `${change > 0 ? "+" : ""}${change.toFixed(2)}%`,
       sortValue: change,
-      tone: change > 0 ? "positive" : change < 0 ? "negative" : "muted",
+      tone: change > 0 ? "positive" : change < 0 ? "loss" : "muted",
     },
   };
 }
@@ -127,6 +130,80 @@ const O_MARKETS: SymbolPickerOption[] = [
   { value: "b:op-usdt:perp", label: "OP/USDT", provider: PROVIDER_B, instType: PERPETUAL },
   { value: "b:o-usdt:perp", label: "O/USDT", provider: PROVIDER_B, instType: PERPETUAL },
 ];
+
+/** Line 2 of the dialog rows: what each base asset of the sample markets is. */
+const BASE_NAMES: Record<string, string> = {
+  BTC: "Bitcoin",
+  ETH: "Ethereum",
+  SOL: "Solana",
+  XRP: "XRP",
+  OLD: "Delisted token",
+};
+
+/** The sample markets with a description, and more providers for BTC and ETH. */
+const DIALOG_MARKETS: SymbolPickerOption[] = [
+  ...MARKETS,
+  {
+    value: "c:btc-usdt:perp",
+    label: "BTC/USDT",
+    provider: PROVIDER_C,
+    instType: PERPETUAL,
+    cells: sampleCells(64219.3, 1.86),
+  },
+  {
+    value: "c:eth-usdt:spot",
+    label: "ETH/USDT",
+    provider: PROVIDER_C,
+    instType: SPOT,
+    cells: sampleCells(3119.9, -0.61),
+  },
+  {
+    value: "c:btc-usdt:futures",
+    label: "BTC/USDT",
+    provider: PROVIDER_C,
+    instType: FUTURES,
+    cells: sampleCells(64480, 2.04),
+  },
+].map((option) => {
+  const base = option.label.split("/")[0];
+  const name = BASE_NAMES[base] ?? base;
+  return {
+    ...option,
+    description: `${name} / Tether${option.instType.value === SPOT.value ? "" : ` ${option.instType.label.toLowerCase()}`}`,
+  };
+});
+
+/** The sample compare actions of a dialog row's "More" menu. */
+function compareActions(
+  option: SymbolPickerOption,
+  onAdd: (value: string, target: string) => void,
+): ActionMenuEntry[] {
+  return [
+    {
+      kind: "action",
+      id: "same-scale",
+      label: "Add on the same % scale",
+      onSelect: () => onAdd(option.value, "same % scale"),
+    },
+    {
+      kind: "action",
+      id: "new-scale",
+      label: "Add on a new price scale",
+      onSelect: () => onAdd(option.value, "new price scale"),
+    },
+    {
+      kind: "action",
+      id: "new-pane",
+      label: "Add in a new pane",
+      onSelect: () => onAdd(option.value, "new pane"),
+    },
+  ];
+}
+
+/** Moves a picked market to the front of the recents. */
+function withRecent(recents: readonly string[], value: string): string[] {
+  return [value, ...recents.filter((item) => item !== value)];
+}
 
 /**
  * Market picker in the Trade style: a two-line trigger (market, then "provider · type") that opens
@@ -367,6 +444,202 @@ export const Disabled: Story = {
     return (
       <div className="max-w-sm">
         <SymbolPicker options={MARKETS} value="b:btc-usdt:spot" onChange={() => {}} disabled />
+      </div>
+    );
+  },
+};
+
+/**
+ * `presentation="dialog"`: the trigger ends with a search icon and opens the modal symbol search
+ * (full screen on small screens). Search field with Clear, provider chips, type chips with
+ * "★ Favorites", "Recent symbols" first in "All" without a search, and rows with the label, the
+ * description and type tag, the provider and a "+N" that lists the same market on the other
+ * providers (BTC/USDT perpetual is on three). Focus starts in the search and returns to the
+ * trigger on close.
+ */
+export const DialogSearch: Story = {
+  render: function DialogSearchStory() {
+    const [value, setValue] = useState<string | null>("a:btc-usdt:perp");
+    const [favorites, setFavorites] = useState<string[]>(["a:eth-usdt:perp"]);
+    const [recents, setRecents] = useState<string[]>(["b:xrp-usdt:perp", "a:eth-usdt:spot"]);
+    return (
+      <div className="max-w-sm">
+        <SymbolPicker
+          presentation="dialog"
+          options={DIALOG_MARKETS}
+          value={value}
+          onChange={(next) => {
+            setValue(next);
+            if (next) setRecents((current) => withRecent(current, next));
+          }}
+          favoriteValues={favorites}
+          recentValues={recents}
+          onToggleFavorite={(market) =>
+            setFavorites((current) =>
+              current.includes(market)
+                ? current.filter((item) => item !== market)
+                : [market, ...current],
+            )
+          }
+        />
+      </div>
+    );
+  },
+};
+
+/**
+ * The compare dialog: several markets (`multiple`, the dialog stays open while picking), the
+ * title "Compare symbol", an `accessory` line under the search and a "More" menu per row
+ * (`rowActions`) with the ways to add a market.
+ */
+export const DialogCompare: Story = {
+  render: function DialogCompareStory() {
+    const [values, setValues] = useState<string[]>([]);
+    const [last, setLast] = useState("Nothing added yet");
+    return (
+      <div className="flex max-w-sm flex-col gap-2">
+        <SymbolPicker
+          presentation="dialog"
+          dialogTitle="Compare symbol"
+          label="Compare"
+          placeholder="Add symbol"
+          multiple
+          emptyMeansAll={false}
+          options={DIALOG_MARKETS}
+          value={values}
+          onChange={setValues}
+          recentValues={["b:btc-usdt:perp", "a:sol-usdt:perp"]}
+          accessory={
+            <Text as="p" variant="caption" tone="muted">
+              Picked symbols overlay the chart on the same % scale.
+            </Text>
+          }
+          rowActions={(option) =>
+            compareActions(option, (market, target) => {
+              setValues((current) => (current.includes(market) ? current : [...current, market]));
+              setLast(`${market} on ${target}`);
+            })
+          }
+        />
+        <Text as="p" variant="caption" tone="muted">
+          Last action: {last}
+        </Text>
+      </div>
+    );
+  },
+};
+
+/**
+ * Opened from outside with a search: "Type B" opens the dialog with "B" in the search field, as
+ * after a letter typed on a chart (`open`, `query` and `onQueryChange` controlled). A close from
+ * inside clears the search.
+ */
+export const DialogControlled: Story = {
+  render: function DialogControlledStory() {
+    const [value, setValue] = useState<string | null>(null);
+    const [open, setOpen] = useState(false);
+    const [query, setQuery] = useState("");
+    return (
+      <div className="flex max-w-sm flex-col items-start gap-2">
+        <SymbolPicker
+          presentation="dialog"
+          options={DIALOG_MARKETS}
+          value={value}
+          onChange={setValue}
+          open={open}
+          onOpenChange={setOpen}
+          query={query}
+          onQueryChange={setQuery}
+        />
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          onClick={() => {
+            setQuery("B");
+            setOpen(true);
+          }}
+        >
+          Type B
+        </Button>
+        <Text as="p" variant="caption" tone="muted">
+          Search: {query === "" ? "(empty)" : query}
+        </Text>
+      </div>
+    );
+  },
+};
+
+/**
+ * The dialog with caller columns and 6,000 markets on twelve providers: the provider chips
+ * scroll sideways, the header sorts like the popover's and lines up with the rows, and only the
+ * visible rows render.
+ */
+export const DialogManyProviders: Story = {
+  render: function DialogManyProvidersStory() {
+    const [value, setValue] = useState<string | null>(null);
+    return (
+      <div className="max-w-sm">
+        <SymbolPicker
+          presentation="dialog"
+          options={MANY_MARKETS}
+          providers={MANY_PROVIDERS}
+          columns={COLUMNS}
+          value={value}
+          onChange={setValue}
+        />
+      </div>
+    );
+  },
+};
+
+/**
+ * The dialog with a locked provider and a "None" row: no provider chips, and every row is on
+ * the one provider, so no row has a "+N".
+ */
+export const DialogLockedProvider: Story = {
+  render: function DialogLockedProviderStory() {
+    const [value, setValue] = useState<string | null>("a:eth-usdt:perp");
+    return (
+      <div className="max-w-sm">
+        <SymbolPicker
+          presentation="dialog"
+          options={DIALOG_MARKETS}
+          value={value}
+          onChange={setValue}
+          provider="provider-a"
+          providerLocked
+          clearable
+          placeholder="Any market"
+        />
+      </div>
+    );
+  },
+};
+
+/** The popover with a controlled `open` and a starting search ("ETH"), and an `accessory`. */
+export const PopoverControlled: Story = {
+  render: function PopoverControlledStory() {
+    const [value, setValue] = useState<string | null>(null);
+    const [open, setOpen] = useState(false);
+    return (
+      <div className="flex max-w-sm flex-col items-start gap-2">
+        <SymbolPicker
+          options={DIALOG_MARKETS}
+          value={value}
+          onChange={setValue}
+          open={open}
+          onOpenChange={setOpen}
+          query="ETH"
+          accessory={
+            <Text as="p" variant="caption" tone="muted">
+              Showing markets of every provider.
+            </Text>
+          }
+        />
+        <Button type="button" size="sm" variant="secondary" onClick={() => setOpen(true)}>
+          Open with "ETH"
+        </Button>
       </div>
     );
   },

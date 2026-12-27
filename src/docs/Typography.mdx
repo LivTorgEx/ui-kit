@@ -1,51 +1,66 @@
 import { Meta } from "@storybook/addon-docs/blocks";
+import { Text } from "../components/Text/Text";
+import { ThemePair } from "../stories/ThemePair";
 
 <Meta title="Design System/Typography" />
 
 # Typography
 
-**Primary font:** Inter — weights 300 / 400 / 500 / 700.  
+**Primary font:** Inter — the kit uses weights 400 / 500 / 600 / 700.  
 **Fallback:** `ui-sans-serif, system-ui, sans-serif`
+
+`style.css` sets the font family on `body` but does not load font files; the app loads Inter in
+all four weights (Storybook loads them in `.storybook/preview.ts`).
 
 ## Type Scale
 
-| Name | Tailwind | Weight | Sample |
-|---|---|---|---|
-| Display / H1 | `text-7xl` | `font-bold` | Trade Smarter |
-| H2 | `text-4xl` | `font-bold` | Platform Features |
-| H3 | `text-2xl` | `font-semibold` | Automated Bots |
-| H4 | `text-xl` | `font-semibold` | Real-time Analytics |
-| Body Large | `text-lg` | `font-normal` | Deploy strategies — no code required. |
-| Body | `text-base` | `font-normal` | Start free, scale as you grow. |
-| Small / Label | `text-sm` | `font-medium` | ACTIVE BOTS · 12 MONTHS |
-| Micro / Caption | `text-xs` | `font-normal` | Updated 2 minutes ago |
+The `Text` component carries the type scale. Controls use `text-sm` (36 px fields, `md`
+buttons) and `text-xs` in the dense sizes.
+
+| `Text` variant   | Tailwind                              | Sample                                |
+| ---------------- | ------------------------------------- | ------------------------------------- |
+| `display`        | `text-4xl tracking-tight`             | Trade Smarter                         |
+| `heading`        | `text-xl`                             | Platform Features                     |
+| `title`          | `text-lg`                             | Automated Bots                        |
+| `body` (default) | `text-base`                           | Deploy strategies — no code required. |
+| `metric`         | `text-base tabular-nums`              | 24,810.52                             |
+| `body-sm`        | `text-sm`                             | Start free, scale as you grow.        |
+| `caption`        | `text-xs`                             | Updated 2 minutes ago                 |
+| `label`          | `text-xs uppercase tracking-[0.12em]` | ACTIVE BOTS · 12 MONTHS               |
+
+`weight` sets `font-normal`, `font-medium`, `font-semibold` or `font-bold`; the default is
+`normal`.
+
+<ThemePair>
+  <Text variant="display" weight="bold">Trade Smarter</Text>
+  <Text variant="heading" weight="semibold">Platform Features</Text>
+  <Text variant="title" weight="semibold">Automated Bots</Text>
+  <Text variant="body">Deploy strategies — no code required.</Text>
+  <Text variant="metric" weight="semibold">24,810.52</Text>
+  <Text variant="body-sm" tone="muted">Start free, scale as you grow.</Text>
+  <Text variant="caption" tone="muted">Updated 2 minutes ago</Text>
+  <Text variant="label" tone="muted">Active bots · 12 months</Text>
+</ThemePair>
 
 ## Installing Inter
 
-### Next.js (landing / trading-app)
+### Next.js
 ```tsx
 // layout.tsx
 import { Inter } from "next/font/google";
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-// Apply: <html className={inter.variable}>
+// Inter is a variable font: without `weight` it loads every weight the kit uses.
+const inter = Inter({ subsets: ["latin"] });
+// Apply: <body className={inter.className}>
 ```
 
-### Vite (trading-bot-react)
+### Vite
 ```bash
-pnpm add -w @fontsource/inter
+pnpm add @fontsource/inter
 ```
-```tsx
-// main.tsx
-import "@fontsource/inter/300.css";
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/500.css";
-import "@fontsource/inter/700.css";
-```
-
-## MUI integration
-```ts
-// theme.ts
-typography: {
-  fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif",
-}
+```css
+/* the app's global stylesheet: the weights the kit uses */
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
 ```

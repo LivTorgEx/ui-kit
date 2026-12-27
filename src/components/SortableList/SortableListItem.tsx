@@ -26,7 +26,8 @@ export function SortableListItem({
     <li
       ref={ref}
       className={cn(
-        "flex items-center gap-2 rounded-md border border-gray-200 bg-white px-2 py-1.5 dark:border-gray-700 dark:bg-gray-950",
+        // Square corners by design (first release): no `rounded-*` on list items.
+        "flex items-center gap-2 border border-gray-200 bg-white px-2 py-1.5 dark:border-gray-700 dark:bg-gray-950",
         isDragging && "opacity-50",
         isDropTarget && "border-emerald-400",
         className,

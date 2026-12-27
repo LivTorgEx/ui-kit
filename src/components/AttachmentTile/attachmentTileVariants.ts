@@ -1,7 +1,8 @@
 import { cva } from "class-variance-authority";
 
+/** Square corners by design (first release): no `rounded-*` on the tile. */
 export const attachmentTileVariants = cva(
-  "flex min-w-0 flex-col overflow-hidden rounded-lg border bg-white transition-colors dark:bg-gray-900",
+  "flex min-w-0 flex-col overflow-hidden border bg-white transition-colors dark:bg-gray-900",
   {
     variants: {
       tone: {

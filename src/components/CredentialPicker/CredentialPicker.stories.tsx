@@ -36,7 +36,7 @@ function sampleCells(equity: number, upnl: number): Record<string, CredentialPic
     upnl: {
       display: `${upnl > 0 ? "+" : upnl < 0 ? "−" : ""}${usdt(Math.abs(upnl))}`,
       sortValue: upnl,
-      tone: upnl > 0 ? "positive" : upnl < 0 ? "negative" : "muted",
+      tone: upnl > 0 ? "positive" : upnl < 0 ? "loss" : "muted",
     },
   };
 }
@@ -208,6 +208,51 @@ export const SideTriggerValues: Story = {
           value={value}
           onChange={setValue}
         />
+      </div>
+    );
+  },
+};
+
+/**
+ * `triggerDetailsFirst` for a narrow `inline` trigger, for example a chart tile among several:
+ * line 2's "provider · detail · equity" reads first and is cut only at its end, and the red uPnL
+ * takes the room left. In the narrow trigger it is left out; in the wider one it reads in full.
+ */
+export const DetailsFirstTriggerValues: Story = {
+  render: function DetailsFirstTriggerValuesStory() {
+    const [value, setValue] = useState<string | null>("credential-1");
+    return (
+      <div className="flex flex-col gap-4">
+        <div className="h-12 w-48">
+          <CredentialPicker
+            label=""
+            ariaLabel="Credential"
+            block
+            popoverSize="full"
+            options={ACCOUNTS}
+            columns={COLUMNS}
+            triggerColumns={TRIGGER_COLUMNS}
+            triggerDetailsFirst
+            triggerCells={sampleCells(1180.1, -57.35)}
+            value={value}
+            onChange={setValue}
+          />
+        </div>
+        <div className="h-12 w-96">
+          <CredentialPicker
+            label=""
+            ariaLabel="Credential"
+            block
+            popoverSize="full"
+            options={ACCOUNTS}
+            columns={COLUMNS}
+            triggerColumns={TRIGGER_COLUMNS}
+            triggerDetailsFirst
+            triggerCells={sampleCells(1180.1, -57.35)}
+            value={value}
+            onChange={setValue}
+          />
+        </div>
       </div>
     );
   },

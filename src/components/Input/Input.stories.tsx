@@ -40,7 +40,7 @@ export const Disabled: Story = {
 
 export const AllVariants: Story = {
   render: () => (
-    <div className="flex flex-col gap-4 p-6 max-w-sm bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800">
+    <div className="flex flex-col gap-4 p-6 max-w-sm bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
       <Input label="Default" placeholder="Placeholder text" />
       <Input label="With helper" placeholder="0.00" helperText="Minimum order: $10" />
       <Input label="Error" defaultValue="Bad value" error helperText="This field is required." />

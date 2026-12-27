@@ -20,14 +20,21 @@ import { Button } from "../Button/Button";
 import { PortalContainerContext } from "../../context/PortalContainerContext";
 import { cn } from "../../utils/cn";
 
+/** Square corners by design (first release): no `rounded-*` on dialogs. */
 const dialogVariants = cva(
-  "m-auto flex flex-col overflow-hidden rounded-lg border border-gray-700 bg-gray-950 p-0 text-gray-100 shadow-2xl backdrop:bg-black/70",
+  "m-auto flex flex-col overflow-hidden border border-gray-700 bg-gray-950 p-0 text-gray-100 shadow-2xl backdrop:bg-black/70",
   {
     variants: {
       size: {
         sm: "w-[min(92vw,460px)]",
         md: "w-[min(94vw,520px)]",
         lg: "w-[min(94vw,760px)]",
+      },
+      // `fixed` sets its height in the compound variant below, only where the dialog is not full
+      // screen: a full-screen dialog keeps the viewport height.
+      height: {
+        content: "",
+        fixed: "",
       },
       // The height cap is per variant: `always` must not carry an `sm:` cap, which would win over
       // its `max-h-none` from `sm` up.
@@ -38,8 +45,14 @@ const dialogVariants = cva(
           "m-0 h-[100dvh] max-h-none w-screen max-w-none rounded-none border-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
       },
     },
+    compoundVariants: [
+      // The symbol picker's panel height (`SymbolPicker`), under the `fullScreen` height cap; below
+      // `sm` the `auto` dialog's `max-sm:h-[100dvh]` wins.
+      { height: "fixed", fullScreen: [false, "auto"], class: "h-[40rem]" },
+    ],
     defaultVariants: {
       size: "sm",
+      height: "content",
       fullScreen: false,
     },
   },
@@ -62,6 +75,8 @@ const dialogHeaderVariants = cva(
 
 export type DialogSize = NonNullable<VariantProps<typeof dialogVariants>["size"]>;
 
+export type DialogHeight = NonNullable<VariantProps<typeof dialogVariants>["height"]>;
+
 /** `alertdialog` marks a dialog that interrupts the user to confirm or acknowledge something. */
 export type DialogRole = "dialog" | "alertdialog";
 
@@ -77,6 +92,14 @@ export interface DialogProps {
   headerLeading?: ReactNode;
   draggable?: boolean;
   size?: DialogSize;
+  /**
+   * `content` (default): the dialog is as tall as its content. `fixed`: the dialog keeps one
+   * height (40rem, within the viewport cap) while its content changes, for example on another tab
+   * or a filtered list, so it neither resizes nor moves; the body scrolls inside it. Content that
+   * keeps a part in place (a tab row) fills the body with `h-full` and scrolls its own rest. A
+   * full-screen dialog keeps the viewport height.
+   */
+  height?: DialogHeight;
   /** Use a viewport-sized dialog always, only on small screens, or never. */
   fullScreen?: "auto" | "always" | false;
   /** Mount the dialog while closed instead of waiting until it opens. */
@@ -105,6 +128,7 @@ export function Dialog({
   headerLeading,
   draggable = false,
   size = "sm",
+  height = "content",
   fullScreen = false,
   mountOnInit = false,
   role = "dialog",
@@ -288,7 +312,7 @@ export function Dialog({
         display: open ? "flex" : "none",
         transform: draggable ? `translate3d(${offset.x}px, ${offset.y}px, 0)` : undefined,
       }}
-      className={cn(dialogVariants({ size, fullScreen }), className)}
+      className={cn(dialogVariants({ size, height, fullScreen }), className)}
     >
       <PortalContainerContext.Provider value={portalContainer}>
         <div

@@ -82,7 +82,7 @@ export const NoDescription: Story = {
 
 export const Grid: Story = {
   render: () => (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-6 bg-gray-950 rounded-2xl border border-gray-800">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-6 bg-gray-950 border border-gray-800">
       <LeaderCard
         strategyName="EMA Trend"
         name="Alpha Momentum"

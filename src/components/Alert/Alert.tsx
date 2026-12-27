@@ -37,11 +37,12 @@ const variantConfig: Record<AlertVariant, { wrapperClass: string; StatusIcon: Co
   },
   error: {
     wrapperClass:
-      "border-red-200 dark:border-red-500/20 bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300",
+      "border-rose-200 dark:border-rose-500/20 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300",
     StatusIcon: XCircleIcon,
   },
 };
 
+/** Square corners by design (first release): no `rounded-*` on alerts. */
 export function Alert({ variant = "info", title, role, children }: AlertProps) {
   const { wrapperClass, StatusIcon } = variantConfig[variant];
   return (

@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
+/** Square corners by design (first release): no `rounded-*` on addons. */
 const inputGroupAddonVariants = cva("flex h-full shrink-0 items-center gap-1", {
   variants: {
     size: {
@@ -27,14 +28,6 @@ const inputGroupAddonVariants = cva("flex h-full shrink-0 items-center gap-1", {
     },
   },
   compoundVariants: [
-    {
-      position: "start",
-      className: "rounded-l-[inherit]",
-    },
-    {
-      position: "end",
-      className: "rounded-r-[inherit]",
-    },
     {
       divider: true,
       position: "start",

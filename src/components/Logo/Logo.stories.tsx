@@ -40,7 +40,7 @@ export const Branded: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex items-end gap-6 p-6 bg-white rounded-2xl border border-gray-200 flex-wrap">
+    <div className="flex items-end gap-6 p-6 bg-white border border-gray-200 flex-wrap">
       <Logo width={32} height={32} />
       <Logo width={48} height={48} />
       <Logo width={64} height={64} />

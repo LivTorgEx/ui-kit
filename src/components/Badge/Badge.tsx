@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../utils/cn";
 
-const badgeVariants = cva("whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs", {
+const badgeVariants = cva("rounded-full px-2.5 py-0.5 text-xs", {
   variants: {
     variant: {
       active:
@@ -29,8 +29,14 @@ const badgeVariants = cva("whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs"
       true: "inline-flex items-center gap-1",
       false: "",
     },
+    wrap: {
+      true: "whitespace-normal text-center",
+      false: "whitespace-nowrap",
+    },
   },
-  defaultVariants: { variant: "neutral", withIcon: false },
+  // A wrapping text badge is one box: an inline span would split its border at each line break.
+  compoundVariants: [{ wrap: true, withIcon: false, class: "inline-block" }],
+  defaultVariants: { variant: "neutral", withIcon: false, wrap: false },
 });
 
 export type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
@@ -39,6 +45,11 @@ export interface BadgeProps {
   variant?: BadgeVariant;
   /** Decorative icon before the text (`aria-hidden`); the text carries the meaning. */
   icon?: ReactNode;
+  /**
+   * Breaks a text longer than the badge's available width into more lines, centred, instead of
+   * one line that overflows its container. Off by default: badges stay on one line.
+   */
+  wrap?: boolean;
   children: ReactNode;
 }
 
@@ -55,10 +66,13 @@ const directionStyles: Partial<Record<BadgeVariant, CSSProperties>> = {
   },
 };
 
-export function Badge({ variant = "neutral", icon, children }: BadgeProps) {
+export function Badge({ variant = "neutral", icon, wrap = false, children }: BadgeProps) {
   const withIcon = Boolean(icon);
   return (
-    <span className={cn(badgeVariants({ variant, withIcon }))} style={directionStyles[variant]}>
+    <span
+      className={cn(badgeVariants({ variant, withIcon, wrap }))}
+      style={directionStyles[variant]}
+    >
       {withIcon ? (
         <span aria-hidden="true" className="flex shrink-0 [&>svg]:h-3 [&>svg]:w-3">
           {icon}

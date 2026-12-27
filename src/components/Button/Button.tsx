@@ -13,6 +13,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   rounded?: ButtonRadius;
   /** Render as a full-width, left-aligned, vertically stacked clickable block. */
   block?: boolean;
+  /**
+   * Makes the button a toggle button: sets `aria-pressed` and, while `true`, the emerald pressed
+   * look on `ghost`, `icon-ghost`, `secondary` and `icon` (other variants only get the attribute).
+   * Leave it unset for a plain button. For an armed tool, an active mode or a shown layer.
+   */
+  pressed?: boolean;
   children: ReactNode;
   /** Ref to the `<button>` element, for example to focus it. */
   ref?: Ref<HTMLButtonElement>;
@@ -23,6 +29,7 @@ export function Button({
   size = "md",
   rounded = "none",
   block = false,
+  pressed,
   className,
   children,
   ...props
@@ -30,8 +37,15 @@ export function Button({
   return (
     <button
       {...props}
+      aria-pressed={pressed ?? props["aria-pressed"]}
       className={cn(
-        buttonVariants({ variant, size: block ? null : size, rounded, block }),
+        buttonVariants({
+          variant,
+          size: block ? null : size,
+          rounded,
+          block,
+          pressed: pressed ?? false,
+        }),
         className,
       )}
     >

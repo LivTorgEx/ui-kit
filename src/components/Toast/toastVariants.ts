@@ -1,7 +1,8 @@
 import { cva } from "class-variance-authority";
 
+/** Square corners by design (first release): no `rounded-*` on toasts. */
 export const toastVariants = cva(
-  "pointer-events-auto flex w-full items-start gap-3 rounded-lg border border-l-2 border-gray-200 bg-white p-3 shadow-lg dark:border-gray-700 dark:bg-gray-900",
+  "pointer-events-auto flex w-full items-start gap-3 border border-l-2 border-gray-200 bg-white p-3 shadow-lg dark:border-gray-700 dark:bg-gray-900",
   {
     variants: {
       tone: {

@@ -1,5 +1,6 @@
 import { cva } from "class-variance-authority";
 
+/** Square corners by design (first release): no `rounded-*` on menus. */
 export const menuContentVariants = cva(
   "ltx-dropdown-menu-content max-w-[calc(100vw-1rem)] overflow-hidden border-gray-700 bg-gray-950 p-0 text-gray-100 shadow-2xl ring-1 ring-white/5",
   {

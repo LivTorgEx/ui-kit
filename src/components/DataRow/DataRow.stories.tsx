@@ -45,7 +45,7 @@ export const WithBadgeValue: Story = {
 
 export const List: Story = {
   render: () => (
-    <div className="flex flex-col gap-2 p-6 max-w-sm bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800">
+    <div className="flex flex-col gap-2 p-6 max-w-sm bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
       {[
         {
           label: "API Key #1",

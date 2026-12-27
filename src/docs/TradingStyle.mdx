@@ -1,6 +1,8 @@
 import { Meta } from "@storybook/addon-docs/blocks";
+import { GridPreviewPanel } from "../blocks/grid/GridPreviewPanel/GridPreviewPanel";
 import { Badge } from "../components/Badge/Badge";
 import { SymbolView } from "../components/SymbolView/SymbolView";
+import { ThemePair } from "../stories/ThemePair";
 
 <Meta title="Design System/Trading Style" />
 
@@ -13,7 +15,7 @@ Trading surfaces should feel focused and responsive: dark neutral surfaces keep 
 - Use emerald for selected markets, active trading state, and positive results.
 - Use the `long` and `short` badge variants only for position direction.
 - Keep instrument types such as `SWAP` and `SPOT` neutral.
-- Use red for short direction, losses, and destructive actions. Do not use it for neutral metadata.
+- Use red for the short / sell direction, trading losses, negative PnL and negative numbers: `Text` and `Icon` tone `loss` in text, `ProgressBar` tone `loss` in bars, and the `Button` variant `sell` for sell and open-short orders. Use rose for errors: invalid fields, the `danger` button for destructive actions, error alerts, toasts and messages (tone `negative`). Do not use either for neutral metadata.
 - Keep price, amount, and percentage values neutral; emphasize the value that changes in a review.
 
 <div className="flex flex-wrap items-center gap-2">
@@ -26,10 +28,10 @@ Trading surfaces should feel focused and responsive: dark neutral surfaces keep 
 
 Use `SymbolView` when a market is the focus of an action or confirmation. Show the human-readable pair and instrument type. The selected treatment uses the emerald edge and restrained pulse from the active follower selector; it indicates selection, not live price movement.
 
-<SymbolView symbolKey="okx#act-usdt#swap" selected size="md" />
+<SymbolView symbolKey="exchange#act-usdt#swap" selected size="md" />
 
 ```tsx
-<SymbolView symbolKey="okx#act-usdt#swap" selected size="sm" />
+<SymbolView symbolKey="exchange#act-usdt#swap" selected size="sm" />
 ```
 
 ## Reviews and simulations
@@ -37,13 +39,38 @@ Use `SymbolView` when a market is the focus of an action or confirmation. Show t
 - Use a compact `Panel` for each LONG or SHORT grid.
 - Keep a consistent metric table across start previews and action reviews. Add Current and After columns when reviewing a change.
 - Show order distance as a percentage. Keep price ranges for grid boundaries and quote currency for position and order amounts.
-- Use `Text` tones for status and `Badge` variants for direction instead of adding page-specific color classes.
+- Use `Text` tones for status and for direction in text (`loss` for a negative value or the short / sell direction, `negative` for an error) and `Badge` variants for direction badges instead of adding page-specific color classes.
+
+`GridPreviewPanel` is this pattern: a compact `Panel` per direction, with Current and After
+columns.
+
+<ThemePair>
+  <GridPreviewPanel
+    direction="long"
+    mode="comparison"
+    rows={[
+      { label: "Orders", current: "8", after: "12" },
+      { label: "Order distance", current: "1.0%", after: "0.8%" },
+      { label: "Position", current: "1,000 USDT", after: "1,240 USDT" },
+    ]}
+  />
+  <GridPreviewPanel
+    direction="short"
+    mode="comparison"
+    rows={[
+      { label: "Orders", current: "6", after: "6" },
+      { label: "Order distance", current: "1.2%", after: "1.2%" },
+      { label: "Position", current: "640 USDT", after: "640 USDT" },
+    ]}
+  />
+</ThemePair>
 
 ## Block shape
 
+- Dialogs, panels and inputs are square for the first release: dialogs, drawers, sheets, panels, cards, popovers, menus, tooltips, toasts and floating bars, and every input (text fields, input groups, selects, combobox triggers, textareas, number, date and search fields) take no `rounded-*` class. Field triggers have no option to round them. This is deliberate, for one consistent interface.
 - Use square corners for dense trading content blocks, metric rows, table cells, and selected-market blocks. Do not style each `DataRow` as a rounded card.
 - Keep spacing and separators compact so related values read as one table or panel instead of a stack of separate cards.
-- Preserve the selected-market treatment through its emerald accent and motion, and retain the established shape of outer dialogs. Do not round inner rows.
+- Preserve the selected-market treatment through its emerald accent and motion. Do not round inner rows.
 
 ## Motion and emphasis
 

@@ -23,6 +23,11 @@ export interface SymbolPickerOption {
   value: string;
   /** Market label (line 1), shown exactly as given. */
   label: string;
+  /**
+   * What the market is, for example "Bitcoin / Tether perpetual": line 2 of the dialog rows
+   * (before the type tag), and part of the search text. Shown exactly as given.
+   */
+  description?: string;
   /** The market's provider (line 2 and the provider pane). */
   provider: SymbolPickerFacetOption;
   /** The market's instrument type (line 2 and the type tabs). */
@@ -38,9 +43,21 @@ export function optionDetails(option: SymbolPickerOption): string {
   return `${option.provider.label} · ${option.instType.label}`;
 }
 
-/** Lower-cased text the user search matches against: the labels and the value. */
+/** Lower-cased text the user search matches against: the labels, the description and the value. */
 export function optionSearchText(option: SymbolPickerOption): string {
-  return [option.label, option.provider.label, option.instType.label, option.value]
+  return [
+    option.label,
+    option.description ?? "",
+    option.provider.label,
+    option.instType.label,
+    option.value,
+  ]
     .join(" ")
     .toLowerCase();
 }
+
+/**
+ * Where the picker opens: `popover` under its trigger, or `dialog`, a modal symbol search (full
+ * screen on small screens).
+ */
+export type SymbolPickerPresentation = "popover" | "dialog";

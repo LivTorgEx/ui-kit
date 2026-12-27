@@ -12,10 +12,6 @@ const panelMeta: Meta<typeof Panel> = {
   tags: ["autodocs"],
   argTypes: {
     padding: { control: "select", options: ["none", "sm", "md", "lg"] },
-    rounded: {
-      control: "select",
-      options: ["none", "sm", "md", "lg", "xl", "2xl", "3xl"],
-    },
     loading: { control: "boolean" },
     empty: { control: "boolean" },
     title: { control: "text" },
@@ -33,7 +29,6 @@ export const Default: PanelStory = {
   args: {
     title: "My Panel",
     padding: "md",
-    rounded: "none",
     children: (
       <p className="text-gray-300 text-sm">
         Panel content goes here. Use <code>loading</code> or <code>empty</code> props to switch
@@ -66,7 +61,7 @@ export const WithTitle: PanelStory = {
 
 export const Paddings: PanelStory = {
   render: () => (
-    <div className="flex flex-col gap-4 max-w-md p-6 bg-gray-950 rounded-2xl">
+    <div className="flex flex-col gap-4 max-w-md p-6 bg-gray-950">
       {(["none", "sm", "md", "lg"] as const).map((p) => (
         <Panel key={p} padding={p} title={`padding="${p}"`}>
           <p className="text-gray-500 text-xs">Content</p>
@@ -98,7 +93,7 @@ export const TradingLegends: PanelStory = {
 export const EmptyStateDefault: StoryObj<typeof EmptyState> = {
   name: "EmptyState / Default",
   render: () => (
-    <div className="p-6 bg-gray-900 rounded-2xl border border-gray-800">
+    <div className="p-6 bg-gray-900 border border-gray-800">
       <EmptyState icon="🤖" message="No bots running" />
     </div>
   ),
@@ -107,7 +102,7 @@ export const EmptyStateDefault: StoryObj<typeof EmptyState> = {
 export const EmptyStateWithAction: StoryObj<typeof EmptyState> = {
   name: "EmptyState / With Action",
   render: () => (
-    <div className="p-6 bg-gray-900 rounded-2xl border border-gray-800">
+    <div className="p-6 bg-gray-900 border border-gray-800">
       <EmptyState
         icon="📈"
         message="No strategies yet"
@@ -126,7 +121,7 @@ export const EmptyStateWithAction: StoryObj<typeof EmptyState> = {
 export const FullPageLoaderStory: StoryObj<typeof FullPageLoader> = {
   name: "FullPageLoader",
   render: () => (
-    <div className="relative h-64 bg-gray-950 rounded-2xl border border-gray-800 overflow-hidden">
+    <div className="relative h-64 bg-gray-950 border border-gray-800 overflow-hidden">
       <FullPageLoader />
     </div>
   ),

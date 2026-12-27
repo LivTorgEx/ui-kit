@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext } from "react";
-import { SkeletonBase } from "../Skeleton/SkeletonVariants";
+import { SkeletonBase } from "../Skeleton/SkeletonBase";
 import { TableDensityContext } from "./TableDensityContext";
 import { tableCellVariants, tableSkeletonVariants } from "./tableVariants";
 

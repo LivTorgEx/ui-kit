@@ -9,7 +9,11 @@ import {
 import { Button } from "../Button/Button";
 import { Kbd } from "../Kbd/Kbd";
 import { Text } from "../Text/Text";
-import { CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./Command";
+import { CommandEmpty } from "./CommandEmpty";
+import { CommandGroup } from "./CommandGroup";
+import { CommandInput } from "./CommandInput";
+import { CommandItem } from "./CommandItem";
+import { CommandList } from "./CommandList";
 import { CommandDialog } from "./CommandDialog";
 
 const PAGES: readonly string[] = ["Overview", "People", "Projects", "Reports", "Settings"];

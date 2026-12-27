@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../utils/cn";
+import { textVariants } from "./textVariants";
 
 export type TextElement = "p" | "span" | "div" | "label" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 
@@ -20,6 +21,7 @@ export type TextTone =
   | "inverse"
   | "positive"
   | "negative"
+  | "loss"
   | "warning";
 
 export type TextWeight = "normal" | "medium" | "semibold" | "bold";
@@ -38,45 +40,6 @@ export interface TextProps extends HTMLAttributes<HTMLElement> {
   children: ReactNode;
 }
 
-const variantClasses: Record<TextVariant, string> = {
-  body: "text-base",
-  "body-sm": "text-sm",
-  caption: "text-xs",
-  label: "text-xs uppercase tracking-[0.12em]",
-  title: "text-lg",
-  heading: "text-xl",
-  display: "text-4xl tracking-tight",
-  metric: "text-base tabular-nums",
-};
-
-const toneClasses: Record<TextTone, string> = {
-  default: "text-gray-900 dark:text-white",
-  muted: "text-gray-500 dark:text-gray-400",
-  subtle: "text-gray-500 dark:text-gray-600",
-  inverse: "text-white",
-  positive: "text-emerald-600 dark:text-emerald-400",
-  negative: "text-rose-600 dark:text-rose-300",
-  warning: "text-amber-600 dark:text-amber-400",
-};
-
-const weightClasses: Record<TextWeight, string> = {
-  normal: "font-normal",
-  medium: "font-medium",
-  semibold: "font-semibold",
-  bold: "font-bold",
-};
-
-const leadingClasses: Record<TextLeading, string> = {
-  normal: "",
-  tight: "leading-4",
-};
-
-const alignClasses: Record<TextAlign, string> = {
-  left: "text-left",
-  center: "text-center",
-  right: "text-right",
-};
-
 export function Text({
   as: Component = "p",
   variant = "body",
@@ -92,15 +55,7 @@ export function Text({
   return (
     <Component
       {...props}
-      className={cn(
-        variantClasses[variant],
-        toneClasses[tone],
-        weightClasses[weight],
-        alignClasses[align],
-        leadingClasses[leading],
-        truncate && "truncate",
-        className,
-      )}
+      className={cn(textVariants({ variant, tone, weight, align, leading, truncate }), className)}
     >
       {children}
     </Component>

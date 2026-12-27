@@ -5,7 +5,7 @@ export const autocompleteStatusVariants = cva("text-center text-xs empty:p-0", {
   variants: {
     tone: {
       muted: "text-gray-500",
-      error: "text-red-500",
+      error: "text-rose-400",
     },
     /** Without options the message takes the empty-list space, as `CommandEmpty` does. */
     alone: {
@@ -24,6 +24,8 @@ export const autocompleteTriggerVariants = cva("", {
   variants: {
     size: {
       inline: "",
+      "3xs": "",
+      "2xs": "",
       xs: "",
       sm: "",
       md: "",
@@ -32,12 +34,12 @@ export const autocompleteTriggerVariants = cva("", {
   },
   compoundVariants: [
     {
-      size: ["xs", "sm", "md", "lg"],
+      size: ["3xs", "2xs", "xs", "sm", "md", "lg"],
       className: "w-full justify-between gap-3 text-left",
     },
     {
       // An option hint adds a second line, so the height is a minimum.
-      size: ["xs", "sm", "md", "lg"],
+      size: ["3xs", "2xs", "xs", "sm", "md", "lg"],
       className: "h-auto min-h-9",
     },
   ],

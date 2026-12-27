@@ -64,7 +64,8 @@ export function CodeBlock({
   const hasLabel = Boolean(label);
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-950">
+    // Square corners by design (first release): no `rounded-*` on the code block.
+    <div className="min-w-0 overflow-hidden border border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-950">
       <div className="flex items-center gap-2 border-b border-gray-200 py-1 pl-3 pr-1 dark:border-gray-800">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           {hasLabel ? (

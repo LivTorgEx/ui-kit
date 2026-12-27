@@ -130,6 +130,12 @@ once tagged releases begin.
   equity on line 1 and the uPnL on line 2), without labels and in the cells' tones like the list
   rows (a missing cell shows a muted "—"). The values never truncate; the name and details do,
   and the trigger stays 36px.
+- `CredentialPicker` `triggerDetailsFirst` (opt-in, `inline` layout): line 2's details
+  ("provider · detail" and the plain trigger cells) read first and are cut only at their end;
+  the labeled trigger cells after them take the room left, keep their tones, and are cut at their
+  end or left out when the line is full. Without it the labeled cells never truncate and the
+  details give way, as before. `PickerLines` `detailsFirst` does the same for its `detailCells`.
+  Story `DetailsFirstTriggerValues`.
 - `Marquee`: horizontal running line (ticker) with `role="marquee"` and `ariaLabel`. The content
   moves right to left at `speed` px/s (default 40) and loops without a seam; the repeat copy is
   `aria-hidden` and `inert`. One Web Animation runs for the life of the line; a content width
@@ -153,16 +159,104 @@ once tagged releases begin.
   and labels show as given.
 - `GroupButton` `wrap`: the options fill the width and wrap onto more rows when they do not fit,
   with dividers between the rows as well as between the options (default `false`).
+- `Button` `pressed`: makes the button a toggle button (an armed tool, an active mode, a shown
+  layer). It sets `aria-pressed`; while `true`, `ghost` and `icon-ghost` get the emerald selection
+  tint with an inset ring, and `secondary` and `icon` get the tint with an emerald border (other
+  variants get only the attribute). Unset, the button is a plain button.
+- `Toolbar` / `ToolbarGroup` / `ToolbarSeparator`: a row or column of controls with
+  `role="toolbar"` (`ariaLabel`), `orientation` (`horizontal` / `vertical`), `appearance`
+  (`inline`: a strip with a hairline on its content side; `floating`: a raised bar over content),
+  `density` (`default` / `compact`) and `wrap`. The toolbar is one Tab stop with roving focus:
+  arrow keys along the orientation move between the items (wrapping), Home/End jump to the ends,
+  Tab and Shift+Tab leave, and Tab back in returns to the item that had focus last. Items are any
+  enabled kit controls without a wrapper; text fields, selects and sliders keep their arrow keys,
+  a `GroupButton` counts once and keeps its own, and a handler that calls `preventDefault` keeps
+  its key. `ToolbarGroup` (`role="group"`) and `ToolbarSeparator` follow the toolbar's
+  orientation and density.
+- Chart-type icons `HollowCandlesIcon`, `OhlcBarsIcon` and `HeikinAshiIcon` in `src/icons`
+  (lucide's 24 grid and 2px stroke, so they sit with lucide's `ChartCandlestick`, `ChartLine` and
+  `ChartArea`); decorative unless they get an `aria-label`, and usable as an `Icon` `icon`.
+- Chart tier `@livtorgex/ui-kit/charts` (`src/charts`, recharts 3 as a peer dependency; the root
+  entry never imports it, and an ESLint rule keeps recharts imports inside `src/charts`):
+  - `PnlChart`: the one PnL chart. `rows` are `PnlChartBucket`s, the platform's PnL chart rows as
+    changes per bucket (`time` ms, `pnl`, `min_pnl` / `max_pnl`, `fee`, `funding_fee`, `volume`,
+    `long_pnl`, `short_pnl`); the chart sums them into the cumulative PnL line and area, both
+    split at zero (profit above, loss below) over a dashed zero line, and the Max / Min PnL, Fee,
+    Funding fee, Volume (own axis), Volume Accum and Long / Short PnL lines. A series is offered
+    when the rows carry it (Funding fee and the sides only when non-zero); with two or more,
+    toggle buttons (`aria-pressed`) show and hide them, Volume, Volume Accum, the sides and
+    Funding fee start hidden (`initialHiddenSeries`). `series`, `height`, `periodSelector` (7D /
+    30D / 90D / All `GroupButton`; the window restarts the sums), `initialPeriod`, `zeroLine`
+    (default `true`), `animate`, `tooltipChange`, `loading` (skeleton at the plot height),
+    `emptyMessage`, `formatValue` / `formatAxisValue` / `formatVolume` / `formatTick` /
+    `formatTooltipTime`, `labels` and `ariaLabel`. `variant="sparkline"`: a 64 x 32 px PnL line
+    without axes, grid, tooltip or toggles, hidden from assistive technology without `ariaLabel`.
+  - `BarChart`: `horizontal` ranked rows, one 32 px band per bar with an HTML label and optional
+    `detail` badge (toggle buttons with `selection`, and a bar click toggles), or `vertical`
+    columns; `signed` (profit / loss by sign around a zero line) or `accent` tone,
+    `showValueLabels`, `integerValues`, `height`, `formatValue`, `valueLabel` in the tooltip.
+  - `pnlChartPoints`, `offeredSeries` and `pnlChartPeriodStart`: the chart's maths, for tests
+    and callers.
+  - Chart colour tokens `--ltx-chart-*` in `style.css` (`:root` and `.dark`); the charts read
+    them with the dark value as the fallback.
+- `Text` and `Icon`: `loss` tone (red, the `Badge` `loss` shades: `red-700`, dark `red-400`) for
+  trading losses, negative PnL and negative numbers; `negative` stays rose, for errors.
+- `PickerCellTone` (`SymbolPicker`, `CredentialPicker` cells): `loss` tone, for a negative PnL or
+  number in a cell.
+- `ProgressBar`: `loss` tone (red: `red-500` fill, `red-500/35` background, `red-500/20`
+  segment) for losses and the short / sell direction; `negative` stays rose, for errors. Story
+  `Direction`.
+- `Button` and `LoadingButton`: `sell` variant (red, the `danger` structure) for sell and
+  open-short orders; `danger` stays rose, for destructive actions. Stories `Sell`.
+- `Table` `fit`: no minimum width (the densities keep 760 px, `compact` 680 px), so a table fits
+  a narrow panel. Story `Fit`.
+- `TableRow` `fill` (`{ value, tone }`, types `TableRowFill` / `TableRowFillTone`): a decorative
+  depth band from the right edge behind the cells, `value` 0-1 of the row width (clamped), tone
+  `positive` (`emerald-500/20`) or `loss` (`red-500/20`), the `ProgressBar` segment shades. For
+  order book depth bars. Story `DepthFill`.
+- `Table` `density="tight"`: 20px rows (`py-0.5` cells), `xs` tabular numbers, a compact
+  normal-case header (`py-1`, no border), no row dividers, no minimum width and `px-2` cells
+  (`start` / `end` edges `px-3` outside), for order book ladders and trade lists in narrow panels.
+  Its `interactive` rows hover in `gray-800/70` (light `gray-100`), which shows on panel surfaces,
+  its `TableRow fill` bands are subtler (`/12`), and inside `StickyTableHeaders` its header cells
+  take the panel shade (`gray-900` in dark mode). The other densities are unchanged. Story
+  `Tight`.
 
 ### Fixed
 
 - `LoadingButton`: an icon next to the label now sits centered beside it with the button gap; the
   content wrapper was an inline span, so the icon sat on the text baseline with no gap.
+- `ToggleField`: the visible label is a `<label>` for the switch (the caller's `id`, or a
+  generated one), so a click on the label text toggles it and the label names the switch; the
+  label was a plain paragraph outside the label element, so only the track toggled it.
+- `PnlChart`: the default time format (`formatPnlChartTime`) uses one `Intl.DateTimeFormat`
+  instead of building one per call; recharts formats every row's time while it places the
+  x-axis ticks, so a chart of a few thousand hourly rows spent about half a second on it.
 
 ### Changed
 
-- `Card` and `Alert` have square corners (no `rounded-xl`), like `Panel`, whose `rounded` stays an
-  opt-in with `none` as the default.
+- `Card` and `Alert` have square corners (no `rounded-xl`), like `Panel`.
+- Dialogs and panels are square for the first release, by design: `Dialog`, `Drawer` (side panel
+  and mobile sheet), `PopoverContent`, `Tooltip`, `useToast` toasts, `SelectionBar`, `CodeBlock`,
+  `Command`, `StatCard`, `LeaderCard` (and its stat blocks), `AttachmentTile`, the `FileDropzone`
+  overlay and label, `FileDropHint`, the `CalendarStatsPanel` info tooltip, the `lg` `Calendar`
+  grid and day cells (`TradingCalendar` and its loading grid), `SortableListItem`, the
+  `MediaFrame` `audio` panel (`video` keeps its radius), the chart tooltip card and the card
+  placeholders (`Skeleton` `card` / `stat-tile`, `SkeletonCard`, `SkeletonStrategyCard`,
+  `SkeletonWorkerItem`) have no `rounded-*`. `Panel` no longer takes `rounded`. Controls keep
+  their radii.
+- Inputs are square for the first release, by design: `CommandInput` no longer has `rounded-md`
+  and `InputGroupAddon` no longer inherits the group's radius. Text fields, textareas, input
+  groups, `Select` triggers and lists, autocomplete and multiselect triggers and picker search
+  fields have no `rounded-*`.
+- Brand Book and the Colors, Typography, Tokens, Logo and Trading Style pages match the kit:
+  emerald primary actions and focus, teal links and accents, sky info status, rose danger, the
+  real radius, shadow, weight, type scale (`Text`), spacing and control-size tables, Tailwind v4
+  colour values, the chart tokens, and the `Logo` component instead of a drawn mark. The teal glow
+  shadows, rounded examples, unused sizes and the mint palette are removed. New sections:
+  shapes, status and direction, density for trading screens, icons, motion, layout, dark mode,
+  chart colours, accessibility and kit usage. Examples render the kit components in the light
+  and the dark theme (story helper `ThemePair`), and the story demo wrappers are square.
 - One control standard, the Trade page control: single-line controls are 36px (`h-9`,
   `text-sm`, no vertical padding) with square corners. `xs`, `sm`, `md` and `lg` render the same
   for `TextField`, `PasswordField`, `SelectField`, `Select` (also `compact`), `Input`,
@@ -215,5 +309,53 @@ once tagged releases begin.
 - `TimelineItem`: `id` (a deep-link anchor) and `actions` (an end-aligned slot after the time).
 - `Tooltip`: a touch tap on the trigger toggles it, opening at once without the hover delay; a
   second tap, a tap outside, blur or Esc closes it. The trigger's own click handler still runs.
+- `Autocomplete`: the `triggerRounded` prop is removed; the trigger is always square (the
+  `Button` default `rounded="none"`), so field triggers have no rounding option.
+- `Alert` `error` is rose instead of red (`rose-200` border, `rose-50` background, `rose-700`
+  text; dark `rose-500/20`, `rose-500/10`, `rose-300`).
+- `AutocompleteMultiselect` invalid: a rose border and ring (`rose-400`, `ring-rose-400/20`) and
+  rose helper text (`rose-400`), as on `Input`, instead of red.
+- `Autocomplete` / `AutocompleteMultiselect` async mode: the load error text is rose
+  (`rose-400`) instead of red.
+- `CalendarStatsPanel`: a negative total PnL is red (`red-300`) instead of rose.
+- `LeaderCard`: the "Community Full" pill and its dot are amber instead of red.
+- `StrategyCard` `featured` and `LeaderCard` on hover take the neutral `shadow-lg`, without the
+  teal tint (`shadow-teal-500/10`, `shadow-teal-900/20`).
+- `style.css`: the unused `--card` and `--brand-primary-hover` tokens are removed (light and
+  dark). `--border` and `--brand-primary` stay; the chart package reads them.
+- `Text` builds its classes with `cva` (`textVariants`); the classes are the same.
+- Storybook loads Inter 600 too, so every weight the kit uses (400, 500, 600, 700) is loaded.
+- Stories: losses in the `Calendar`, `TradingCalendar`, `Button`, `SymbolPicker` and
+  `CredentialPicker` stories use the `loss` tone or red instead of rose.
+- Brand Book, Colors and Trading Style: the brand primary colour is emerald; rose is for errors
+  (invalid fields, danger buttons, error alerts, toasts and messages, tone `negative`) and red
+  for losses, negative PnL and negative numbers (tone `loss`).
+- Brand Book, Colors and Trading Style: red is also the short / sell direction colour, in text
+  (tone `loss`), bars (`ProgressBar` tone `loss`) and sell buttons (`Button` variant `sell`);
+  rose stays for errors and danger.
+- Brand Book and Tokens: `--border` and `--brand-primary` are documented as read by the chart
+  package (borders, line and area colour); `--card` and `--brand-primary-hover` are gone.
+- Brand Book Shapes: the table lists every radius the kit still uses (including `rounded-sm`
+  focus outlines, `rounded-xl`, the `BarChart` bar radius), states that field triggers are always
+  square, and lists the kit, app and chart items kept rounded for now.
+- Brand Book Shadows: rows for the `featured` `StrategyCard`, the hovered `LeaderCard` and the
+  `Slider` thumbs; no kit shadow is coloured.
+- Brand Book: the Spacing `gap-1` / `gap-2` rows, the Density line on numeric fields (only a
+  `TextField` `type="number"` in an `InputGroup`), the Accessibility focus ring values and the
+  dark-first Dark mode line match the kit.
+- Typography: the app loads all four Inter weights; Storybook loads them in
+  `.storybook/preview.ts`.
+- Brand Book Status and direction: canceled and expired orders use the `neutral` badge, like
+  instrument types.
+- Brand Book Shapes: `rounded-full` is `calc(infinity * 1px)` (Tailwind v4), and the kept-rounded
+  list adds the app radii that remain (the `rounded-sm` `ProgressBar` overrides, `rounded` tags
+  and buttons, the sidebar logo tiles and lead navigation rows, the not-found page buttons, and
+  the app pills and circles).
+- Brand Book Spacing: `gap-1.5` spaces the label only in `Input` and `Select`; the other labelled
+  fields use the `fieldLabelVariants` margin (`mb-2` at `md`, `mb-1.5` at `sm`, `mb-1` at `xs`).
+- Brand Book Accessibility: the focus rings are listed by width and inset (`NavTabs`, code
+  blocks, `AttachmentTile`, `Lightbox` and `Marquee` inset; the `TimeframePicker` chip buttons
+  1 px, not inset; the skip link offset; the `EmojiPicker` `group-focus` ring; `Slider`,
+  `GroupButton` and `NotificationItem` focus styles).
 
 [Unreleased]: https://github.com/LivTorgEx/ui-kit/compare/main...HEAD

@@ -8,6 +8,7 @@ export type LoadingButtonVariant =
   | "primary"
   | "secondary"
   | "danger"
+  | "sell"
   | "success"
   | "ghost"
   | "icon";
@@ -24,11 +25,12 @@ export interface LoadingButtonProps extends ButtonHTMLAttributes<HTMLButtonEleme
 
 const variantToButtonVariant: Record<
   LoadingButtonVariant,
-  "primary" | "secondary" | "danger" | "ghost" | "icon"
+  "primary" | "secondary" | "danger" | "sell" | "ghost" | "icon"
 > = {
   primary: "primary",
   secondary: "secondary",
   danger: "danger",
+  sell: "sell",
   success: "primary",
   ghost: "ghost",
   icon: "icon",
@@ -38,6 +40,7 @@ const extraClasses: Record<LoadingButtonVariant, string> = {
   primary: "",
   secondary: "",
   danger: "",
+  sell: "",
   success: "bg-emerald-400 text-emerald-950 shadow-none hover:bg-emerald-300",
   ghost: "",
   icon: "",

@@ -16,7 +16,7 @@ const strategyCardVariants = cva("flex flex-col", {
     variant: {
       default: "",
       compact: "gap-1",
-      featured: "ring-2 ring-teal-500/60 dark:ring-teal-400/50 shadow-lg shadow-teal-500/10",
+      featured: "ring-2 ring-teal-500/60 dark:ring-teal-400/50 shadow-lg",
     },
     /** Controls the size of the title text */
     size: {

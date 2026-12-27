@@ -22,7 +22,7 @@ function ReorderableListDemo() {
   const [items, setItems] = useState(INITIAL_ITEMS);
 
   return (
-    <div className="max-w-sm rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+    <div className="max-w-sm border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
       <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
         Drag an item by its handle to change the order.
       </p>

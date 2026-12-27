@@ -46,7 +46,7 @@ export const SinglePage: Story = {
 function InteractiveDemo() {
   const [page, setPage] = useState(0);
   return (
-    <div className="bg-gray-900 p-6 rounded-2xl">
+    <div className="bg-gray-900 p-6">
       <Pagination page={page} totalPages={10} onPageChange={setPage} />
     </div>
   );

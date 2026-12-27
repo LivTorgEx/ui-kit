@@ -25,7 +25,7 @@ const textMeta: Meta<typeof TextField> = {
   parameters: { layout: "padded" },
   decorators: [
     (Story) => (
-      <div className="max-w-sm bg-gray-950 p-6 rounded-2xl border border-gray-800">
+      <div className="max-w-sm bg-gray-950 p-6 border border-gray-800">
         <Story />
       </div>
     ),
@@ -131,7 +131,7 @@ export const GroupButtonWrap: StoryObj<typeof GroupButton> = {
 export const Textarea: StoryObj<typeof TextareaField> = {
   name: "TextareaField",
   render: () => (
-    <div className="max-w-sm bg-gray-950 p-6 rounded-2xl border border-gray-800 space-y-4">
+    <div className="max-w-sm bg-gray-950 p-6 border border-gray-800 space-y-4">
       <TextareaField label="Description" placeholder="Describe your strategy…" rows={4} />
       <TextareaField label="Notes" defaultValue="Some notes here" hint="Plain text only" rows={3} />
       <TextareaField
@@ -153,7 +153,7 @@ export const TextareaAutoResize: StoryObj<typeof TextareaField> = {
   render: function TextareaAutoResizeStory() {
     const [text, setText] = useState("");
     return (
-      <div className="max-w-sm bg-gray-950 p-6 rounded-2xl border border-gray-800 space-y-4">
+      <div className="max-w-sm bg-gray-950 p-6 border border-gray-800 space-y-4">
         <TextareaField
           label="Comment"
           placeholder="Write a comment"
@@ -193,7 +193,7 @@ export const TextareaAutoResize: StoryObj<typeof TextareaField> = {
 export const Password: StoryObj<typeof PasswordField> = {
   name: "PasswordField",
   render: () => (
-    <div className="max-w-sm bg-gray-950 p-6 rounded-2xl border border-gray-800 space-y-4">
+    <div className="max-w-sm bg-gray-950 p-6 border border-gray-800 space-y-4">
       <PasswordField label="Password" placeholder="Enter password" />
       <PasswordField
         label="Confirm password"
@@ -209,7 +209,7 @@ export const Password: StoryObj<typeof PasswordField> = {
 export const Select: StoryObj<typeof SelectField> = {
   name: "SelectField",
   render: () => (
-    <div className="max-w-sm bg-gray-950 p-6 rounded-2xl border border-gray-800 space-y-4">
+    <div className="max-w-sm bg-gray-950 p-6 border border-gray-800 space-y-4">
       <SelectField
         label="Exchange"
         options={[
@@ -240,7 +240,7 @@ export const Select: StoryObj<typeof SelectField> = {
 export const Toggle: StoryObj<typeof ToggleField> = {
   name: "ToggleField",
   render: () => (
-    <div className="max-w-sm bg-gray-950 p-6 rounded-2xl border border-gray-800">
+    <div className="max-w-sm bg-gray-950 p-6 border border-gray-800">
       <ToggleField label="Enable notifications" description="Receive alerts for fills and errors" />
       <ToggleField label="Auto-compound" defaultChecked />
       <ToggleField label="Disabled toggle" disabled />
@@ -253,7 +253,7 @@ export const Toggle: StoryObj<typeof ToggleField> = {
 export const AllFields: StoryObj = {
   name: "All Fields",
   render: () => (
-    <div className="max-w-sm bg-gray-950 p-6 rounded-2xl border border-gray-800 space-y-5">
+    <div className="max-w-sm bg-gray-950 p-6 border border-gray-800 space-y-5">
       <TextField label="Strategy name" placeholder="My EMA strategy" />
       <TextareaField label="Description" placeholder="Strategy notes…" rows={3} />
       <PasswordField label="API secret" placeholder="••••••••" />

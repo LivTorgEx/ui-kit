@@ -40,7 +40,10 @@ export const selectChevronVariants = cva(
   },
 );
 
-/** The option list: the `DropdownMenu` surface, at least as wide as the trigger. */
+/**
+ * The option list: the `DropdownMenu` surface, at least as wide as the trigger.
+ * Square corners by design (first release): no `rounded-*` on the list.
+ */
 export const selectContentVariants = cva(
   "ltx-dropdown-menu-content flex max-h-[min(20rem,var(--radix-popover-content-available-height))] w-auto max-w-[min(28rem,calc(100vw-1rem))] min-w-[var(--radix-popover-trigger-width)] flex-col overflow-y-auto rounded-none border-gray-700 bg-gray-950 py-1 text-gray-100 shadow-2xl ring-1 ring-white/5",
 );

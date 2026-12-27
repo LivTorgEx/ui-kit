@@ -13,9 +13,10 @@ export function Skeleton({
   count = 1,
   className,
 }: SkeletonProps) {
+  // Square corners by design (first release): no `rounded-*` on the card and stat-tile blocks.
   if (variant === "card") {
     return (
-      <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 p-4 space-y-3">
+      <div className="border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 p-4 space-y-3">
         <div className={`h-4 rounded-md bg-gray-200 dark:bg-gray-800 animate-pulse w-3/4`} />
         <div className="h-3 rounded-md bg-gray-200 dark:bg-gray-800 animate-pulse w-full" />
         <div className="h-3 rounded-md bg-gray-200 dark:bg-gray-800 animate-pulse w-5/6" />
@@ -26,7 +27,7 @@ export function Skeleton({
 
   if (variant === "stat-tile") {
     return (
-      <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 p-3 space-y-1.5">
+      <div className="border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 p-3 space-y-1.5">
         <div className="h-3 rounded bg-gray-200 dark:bg-gray-800 animate-pulse w-1/3" />
         <div className="h-7 rounded bg-gray-200 dark:bg-gray-800 animate-pulse w-2/3" />
       </div>

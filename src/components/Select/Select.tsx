@@ -53,6 +53,7 @@ export function Select({
         id={selectId}
         labelId={labelId}
         triggerClassName={cn(
+          // Square corners by design (first release): no `rounded-*` on the select trigger.
           "h-9 w-full rounded-none border bg-[#0b0d0f] px-2.5 py-0 text-sm text-gray-100 transition-all focus:outline-none focus:ring-2",
           error
             ? "border-rose-400 focus:border-rose-400 focus:ring-rose-400/20"

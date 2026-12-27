@@ -1,32 +1,46 @@
 import { Meta } from "@storybook/addon-docs/blocks";
+import { Logo } from "../components/Logo/Logo";
+import { Text } from "../components/Text/Text";
+import { ThemePair } from "../stories/ThemePair";
 
 <Meta title="Design System/Logo" />
 
 # Logo
 
-The LivTorgEx wordmark and icon.
+The LivTorgEx mark: the `Logo` component, an SVG with a square `viewBox` drawn in `currentColor`
+on a background rectangle (`background`, `white` by default).
 
 ## Guidelines
 
 - **Minimum size:** 32×32 px (icon standalone) / 96×96 px (icon in marketing)
 - **Clear space:** Maintain padding equal to at least half the icon height on all sides
-- **Do not** recolor, rotate, stretch, or add effects to the logo
-- **File:** `public/logo.jpeg` (supplied JPEG at 200×200 px; scale down, never up)
+- **Do not** rotate, stretch, or add effects (such as shadows or glows) to the logo; keep `width`
+  equal to `height`
+- **Colour:** set it with a text colour class, as below
 
 ## Light vs Dark Background
 
-| Context | Treatment |
-|---|---|
-| Light background | Use standard logo as-is |
-| Dark background | Use same logo file — it has a transparent-safe appearance |
+| Context          | Treatment                                                                  |
+| ---------------- | -------------------------------------------------------------------------- |
+| Light background | `background="white"` (the default), or `"transparent"` with `text-slate-900` |
+| Dark background  | `background="transparent"` with `text-white`                               |
+
+<ThemePair>
+  <div className="flex flex-wrap items-end gap-6">
+    <Logo width={64} height={64} background="transparent" className="text-slate-900 dark:text-white" />
+    <Logo width={32} height={32} background="transparent" className="text-slate-900 dark:text-white" />
+    <Text as="span" variant="caption" tone="muted">text-slate-900 dark:text-white</Text>
+  </div>
+</ThemePair>
 
 ## Usage in Code
 
 ```tsx
-// Next.js
-import Image from "next/image";
-<Image src="/logo.jpeg" alt="LivTorgEx" width={32} height={32} className="rounded-xl" />
+import { Logo } from "@livtorgex/ui-kit";
 
-// Plain img
-<img src="/logo.jpeg" alt="LivTorgEx" width={32} height={32} style={{ borderRadius: 8 }} />
+// White tile (the default background) with a dark mark
+<Logo width={32} height={32} className="text-slate-900" />
+
+// Follows the theme: dark mark on light, white mark on dark
+<Logo width={32} height={32} background="transparent" className="text-slate-900 dark:text-white" />
 ```

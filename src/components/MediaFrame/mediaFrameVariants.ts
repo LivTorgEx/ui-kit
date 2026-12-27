@@ -6,11 +6,12 @@ import { cva } from "class-variance-authority";
  *   stage, and the video keeps its ratio inside without growing past its own size.
  * - `audio`: a full-width panel; the player spans it.
  */
-export const mediaFrameVariants = cva("min-w-0 overflow-hidden rounded-md", {
+export const mediaFrameVariants = cva("min-w-0 overflow-hidden", {
   variants: {
     kind: {
       video:
-        "dark flex h-full min-h-0 w-full items-center justify-center bg-black text-gray-100 [&>video]:block [&>video]:max-h-full [&>video]:max-w-full",
+        "dark flex h-full min-h-0 w-full items-center justify-center rounded-md bg-black text-gray-100 [&>video]:block [&>video]:max-h-full [&>video]:max-w-full",
+      // Square corners by design (first release): the audio panel takes no `rounded-*`.
       audio:
         "w-full border border-gray-200 bg-gray-50 p-2 dark:border-gray-700 dark:bg-gray-900 [&>audio]:block [&>audio]:w-full",
     },

@@ -13,6 +13,7 @@ const TRIGGER_TONES: Readonly<Record<PickerCellTone, TextTone>> = {
   default: "inverse",
   positive: "positive",
   negative: "negative",
+  loss: "loss",
   muted: "muted",
 };
 

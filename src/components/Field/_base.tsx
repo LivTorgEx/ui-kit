@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../utils/cn";
 
+/** Square corners by design (first release): no `rounded-*` on field controls. */
 export const fieldControlVariants = cva(
   "w-full rounded-none border border-gray-700 bg-gray-800 text-white placeholder:text-gray-400 transition-colors focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-50",
   {

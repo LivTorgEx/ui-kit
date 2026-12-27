@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type FocusEvent,
@@ -39,6 +40,9 @@ export interface TooltipProps {
 /** Grace period that lets the pointer travel from the trigger onto the tooltip. */
 const CLOSE_GRACE_MS = 100;
 
+/** Closes the tooltip that is open now; null while none is open. */
+let closeOpenTooltip: (() => void) | null = null;
+
 /**
  * Accessible tooltip. With a mouse or pen it opens on hover (after `delayMs`) and closes on
  * pointer leave and on a press. Keyboard focus opens it immediately. On a touch screen a tap on
@@ -46,7 +50,9 @@ const CLOSE_GRACE_MS = 100;
  * and so does a tap outside. Blur and Esc always close it. The trigger's own click handler runs
  * on every tap. While open, the trigger is described by the tooltip through `aria-describedby`.
  * Positioning and dismissal reuse the kit's Radix popover primitive; the content renders with
- * `role="tooltip"` and never takes focus.
+ * `role="tooltip"` and never takes focus. At most one tooltip shows at a time: opening one closes
+ * the one open before it (for example a focused field's tooltip when the pointer rests on another
+ * trigger), so two tooltips never overlap.
  */
 export function Tooltip({
   content,
@@ -76,6 +82,20 @@ export function Tooltip({
   }, []);
 
   useEffect(() => clearTimers, [clearTimers]);
+
+  // Before paint, so the tooltip open before this one never shows together with it.
+  useLayoutEffect(() => {
+    if (!open) return;
+    closeOpenTooltip?.();
+    const close = () => {
+      clearTimers();
+      setOpen(false);
+    };
+    closeOpenTooltip = close;
+    return () => {
+      if (closeOpenTooltip === close) closeOpenTooltip = null;
+    };
+  }, [open, clearTimers]);
 
   if (disabled) {
     // Close while disabled, so re-enabling never shows a tooltip without hover or focus.
@@ -172,9 +192,15 @@ export function Tooltip({
               event.preventDefault();
             }
           }}
+          // The tooltip never takes focus, so focus elsewhere never dismisses it: the trigger's
+          // blur closes it. Radix adds its document `focusin` listener while the focus event
+          // that opened the tooltip is still on its way to `document` (an app whose React root
+          // is an element, not the document), so that same event would close it at once.
+          onFocusOutside={(event) => event.preventDefault()}
           onPointerEnter={clearTimers}
           onPointerLeave={scheduleClose}
-          className="z-[70] max-w-xs rounded-md bg-gray-900 px-2 py-1 text-xs text-white shadow-lg outline-none dark:bg-gray-800 dark:text-gray-100"
+          // Square corners by design (first release): no `rounded-*` on tooltips.
+          className="z-[70] max-w-xs bg-gray-900 px-2 py-1 text-xs text-white shadow-lg outline-none dark:bg-gray-800 dark:text-gray-100"
         >
           {content}
         </PopoverPrimitive.Content>

@@ -42,7 +42,7 @@ function InteractiveTableColumnSettings() {
   }
 
   return (
-    <div className="flex min-h-48 items-start justify-end rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-950">
+    <div className="flex min-h-48 items-start justify-end border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-950">
       <TableColumnSettings columns={columns} onToggle={toggleColumn} onReorder={reorderColumns} />
     </div>
   );

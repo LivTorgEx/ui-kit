@@ -7,6 +7,7 @@ import { cn } from "../../utils/cn";
 import type { FieldVariant } from "./_base";
 import { InputGroupContext } from "./input-group-context";
 
+/** Square corners by design (first release): no `rounded-*` on input groups. */
 const inputGroupVariants = cva(
   "flex w-full min-w-0 items-center border transition-colors focus-within:border-emerald-400",
   {

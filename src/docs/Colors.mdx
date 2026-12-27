@@ -4,26 +4,85 @@ import { Meta, ColorPalette, ColorItem } from "@storybook/addon-docs/blocks";
 
 # Colors
 
-Shared components use a compact exchange palette: mint for actions and selection, amber for attention, and neutral near-black surfaces.
+Kit components use Tailwind v4's default palette (the OKLCH values below) and the hex tokens of
+`style.css`: emerald for actions and selection, teal for links and accents, sky for info status,
+red for losses, negative numbers and the short / sell direction, rose for errors and danger,
+amber for attention, and gray for surfaces and text.
 
-## Brand Primary
+**The brand primary colour is emerald** (`emerald-400`). The `--brand-primary` token (teal 500,
+`#14b8a6`) is read only by the chart package for its lines and areas; no kit component uses it.
+
+## Actions and selection
 
 <ColorPalette>
   <ColorItem
-    title="Mint (primary)"
-    subtitle="Main brand accent"
+    title="Emerald — brand primary"
+    subtitle="Primary button (400, hover 300, text 950), focus rings, pressed toggles, selected tabs"
     colors={{
-      "mint primary #42bd91": "#42bd91",
-      "mint hover #54cea1": "#54cea1",
-      "mint light #28b884": "#28b884",
+      "emerald-300": "oklch(84.5% 0.143 164.978)",
+      "emerald-400": "oklch(76.5% 0.177 163.223)",
+      "emerald-950": "oklch(26.2% 0.051 172.552)",
     }}
   />
   <ColorItem
-    title="Emerald (profit / success)"
-    subtitle="Positive results"
+    title="Teal"
+    subtitle="Text links (700 light, 300 dark), info alerts, Spinner (500), success badges"
     colors={{
-      "emerald-400 #34d399": "#34d399",
-      "emerald-500 #10b981": "#10b981",
+      "teal-300": "oklch(85.5% 0.138 181.071)",
+      "teal-500": "oklch(70.4% 0.14 182.503)",
+      "teal-700": "oklch(51.1% 0.096 186.391)",
+    }}
+  />
+</ColorPalette>
+
+## Status
+
+<ColorPalette>
+  <ColorItem
+    title="Profit and long"
+    subtitle="Profit badges and stat tiles, positive text; --trading-long-color"
+    colors={{
+      "emerald-400": "oklch(76.5% 0.177 163.223)",
+      "emerald-500": "oklch(69.6% 0.17 162.48)",
+      "emerald-600": "oklch(59.6% 0.145 163.225)",
+      "--trading-long-color": "#34d399",
+    }}
+  />
+  <ColorItem
+    title="Loss, negative numbers and short"
+    subtitle="Loss badges and stat tiles, `loss` text and icons (700 light, 400 dark), negative PnL and numbers; short / sell direction in text, `ProgressBar` `loss` bars and `sell` buttons; --trading-short-color"
+    colors={{
+      "red-400": "oklch(70.4% 0.191 22.216)",
+      "red-500": "oklch(63.7% 0.237 25.331)",
+      "red-700": "oklch(50.5% 0.213 27.518)",
+      "--trading-short-color": "#f87171",
+    }}
+  />
+  <ColorItem
+    title="Errors, danger and invalid"
+    subtitle="Invalid fields, danger buttons, error alerts, toasts and messages, critical badges, `negative` text and icons"
+    colors={{
+      "rose-300": "oklch(81% 0.117 11.638)",
+      "rose-400": "oklch(71.2% 0.194 13.428)",
+      "rose-600": "oklch(58.6% 0.253 17.585)",
+    }}
+  />
+  <ColorItem
+    title="Info"
+    subtitle="StatusDot info (500, dark 400), info toasts (border 500, icon 600; dark 400), info notifications (400)"
+    colors={{
+      "sky-400": "oklch(74.6% 0.16 232.661)",
+      "sky-500": "oklch(68.5% 0.169 237.323)",
+      "sky-600": "oklch(58.8% 0.158 241.966)",
+    }}
+  />
+  <ColorItem
+    title="Attention"
+    subtitle="Warning alerts and badges, TBA and popular badges"
+    colors={{
+      "amber-400": "oklch(82.8% 0.189 84.429)",
+      "amber-500": "oklch(76.9% 0.188 70.08)",
+      "amber-600": "oklch(66.6% 0.179 58.318)",
     }}
   />
 </ColorPalette>
@@ -35,35 +94,37 @@ Shared components use a compact exchange palette: mint for actions and selection
     title="Neutral grays"
     subtitle="Backgrounds, borders, text"
     colors={{
-      "gray-50 #f9fafb": "#f9fafb",
-      "gray-100 #f3f4f6": "#f3f4f6",
-      "gray-200 #e5e7eb": "#e5e7eb",
-      "gray-400 #9ca3af": "#9ca3af",
-      "gray-600 #4b5563": "#4b5563",
-      "gray-800 #1f2937": "#1f2937",
-      "gray-900 #111827": "#111827",
-      "black #000000": "#000000",
+      "gray-50": "oklch(98.5% 0.002 247.839)",
+      "gray-100": "oklch(96.7% 0.003 264.542)",
+      "gray-200": "oklch(92.8% 0.006 264.531)",
+      "gray-300": "oklch(87.2% 0.01 258.338)",
+      "gray-400": "oklch(70.7% 0.022 261.325)",
+      "gray-500": "oklch(55.1% 0.027 264.364)",
+      "gray-600": "oklch(44.6% 0.03 256.802)",
+      "gray-700": "oklch(37.3% 0.034 259.733)",
+      "gray-800": "oklch(27.8% 0.033 256.848)",
+      "gray-900": "oklch(21% 0.034 264.665)",
+      "gray-950": "oklch(13% 0.028 261.692)",
     }}
   />
-</ColorPalette>
-
-## Status
-
-<ColorPalette>
   <ColorItem
-    title="Exchange status"
-    subtitle="Success · Danger · Warning"
-    colors={{
-      "emerald-500 success": "#10b981",
-      "red-400 danger/loss": "#f87171",
-      "amber exchange label": "#f3aa32",
-    }}
+    title="Fixed darks"
+    subtitle="Field background (inputs, selects, field buttons); choice buttons"
+    colors={{ "field #0b0d0f": "#0b0d0f", "black": "#000000" }}
   />
 </ColorPalette>
 
 ## Rules
 
-- Use mint (`#42bd91`) for active tabs, selected exchange accounts, and primary actions
-- Use `emerald-500` for positive PnL, confirmed states, and success messages
-- Use `red-400` for losses and errors
-- Use amber (`#f3aa32`) for attention and pending states
+- Use `emerald-400` for primary actions, focus rings, pressed toggles and the selected-tab line.
+- Use teal for text links, info alerts, the `Spinner` and success badges, and sky for info
+  status (`StatusDot` `info`, info toasts and notifications).
+- Use emerald for positive PnL and profit, red for trading losses, negative PnL, negative numbers
+  and the short / sell direction, and the `long` / `short` badges (with `--trading-long-color` /
+  `--trading-short-color`) only for position direction. In text, use the `Text` and `Icon` tone
+  `loss`; in bars, the `ProgressBar` tone `loss`; for sell and open-short orders, the `Button`
+  variant `sell`.
+- Use rose for errors: invalid fields, destructive actions (`danger` buttons), error alerts,
+  error toasts, error messages (`Text` and `Icon` tone `negative`) and critical states.
+- Use amber for attention and pending states.
+- Keep surfaces, borders and metadata gray.

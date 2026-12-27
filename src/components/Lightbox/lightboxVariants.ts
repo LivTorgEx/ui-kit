@@ -7,6 +7,7 @@ export const lightboxBodyVariants = cva("flex min-h-0 min-w-0 flex-1");
  * The area the item shows in. Its direct child is centred while it is smaller than the stage.
  * - `fit`: the child fits the stage without growing past its own size.
  * - `actual`: the child keeps its own size and the stage scrolls in both directions.
+ * Square corners by design (first release): no `rounded-*` on the stage.
  */
 export const lightboxStageVariants = cva(
   "flex min-h-0 min-w-0 flex-1 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400/60 [&>*]:m-auto",

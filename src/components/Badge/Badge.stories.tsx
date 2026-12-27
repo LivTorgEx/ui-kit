@@ -46,7 +46,7 @@ export const Short: Story = { args: { variant: "short", children: "SHORT" } };
 
 export const AllVariants: Story = {
   render: () => (
-    <div className="flex flex-wrap gap-3 p-6 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800">
+    <div className="flex flex-wrap gap-3 p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
       <Badge variant="active">Active</Badge>
       <Badge variant="profit">+12.4%</Badge>
       <Badge variant="loss">−3.1%</Badge>

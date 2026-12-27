@@ -2,15 +2,13 @@
 
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { Badge, type BadgeVariant } from "../Badge/Badge";
-import { Button, type ButtonRadius, type ButtonSize, type ButtonVariant } from "../Button/Button";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "../Command/Command";
+import { Button, type ButtonSize, type ButtonVariant } from "../Button/Button";
+import { Command } from "../Command/Command";
+import { CommandEmpty } from "../Command/CommandEmpty";
+import { CommandGroup } from "../Command/CommandGroup";
+import { CommandInput } from "../Command/CommandInput";
+import { CommandItem } from "../Command/CommandItem";
+import { CommandList } from "../Command/CommandList";
 import { fieldLabelVariants, type FieldSize } from "../Field/_base";
 import { Icon, type IconComponent } from "../Icon/Icon";
 import { Popover, PopoverContent, PopoverTrigger } from "../Popover/Popover";
@@ -74,7 +72,6 @@ export interface AutocompleteProps<V extends string | number> {
   triggerContent?: ReactNode;
   triggerVariant?: ButtonVariant;
   triggerSize?: ButtonSize;
-  triggerRounded?: ButtonRadius;
   className?: string;
   disabled?: boolean;
   /** The label size, as on the other kit fields (`InputField`, `SelectField`). Defaults to `md`. */
@@ -101,7 +98,6 @@ export function Autocomplete<V extends string | number>({
   triggerContent,
   triggerVariant,
   triggerSize = "md",
-  triggerRounded,
   className,
   disabled = false,
   fieldSize = "md",
@@ -154,7 +150,6 @@ export function Autocomplete<V extends string | number>({
             disabled={disabled}
             variant={triggerVariant ?? (variant === "compact" ? "ghost" : "field")}
             size={triggerSize}
-            rounded={triggerRounded}
             className={autocompleteTriggerVariants({ size: triggerSize })}
           >
             {triggerContent ?? (

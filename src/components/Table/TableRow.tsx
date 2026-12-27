@@ -12,7 +12,15 @@ import { cn } from "../../utils/cn";
 import { followRowLink, isRowLinkClick } from "./rowLink";
 import { TableDensityContext } from "./TableDensityContext";
 import { TableRowLinkContext, type TableRowLinkValue } from "./TableRowLinkContext";
-import { tableRowVariants } from "./tableVariants";
+import { tableRowVariants, type TableRowFillTone } from "./tableVariants";
+
+/** Depth fill of a `TableRow`. */
+export interface TableRowFill {
+  /** Share of the row width, from 0 to 1; values outside the range are clamped. */
+  value: number;
+  /** `positive` (emerald) or `loss` (red). */
+  tone: TableRowFillTone;
+}
 
 export interface TableRowProps extends ComponentPropsWithoutRef<"tr"> {
   interactive?: boolean;
@@ -27,6 +35,16 @@ export interface TableRowProps extends ComponentPropsWithoutRef<"tr"> {
    * (buttons, links, inputs, menus) and when the click ends a text selection.
    */
   href?: string;
+  /**
+   * Depth fill: a translucent band from the right edge behind the cells, `value` of the row
+   * width, for example an order book level's share of the deepest level. It is decorative; the
+   * cells carry the values.
+   */
+  fill?: TableRowFill;
+}
+
+function fillShare(value: number): number {
+  return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
 }
 
 export function TableRow({
@@ -34,6 +52,8 @@ export function TableRow({
   interactive = false,
   selected,
   href,
+  fill,
+  style,
   onClick,
   "aria-selected": ariaSelected,
   ...props
@@ -48,6 +68,8 @@ export function TableRow({
     [href, registerLink],
   );
   const linked = href !== undefined;
+  const share = fill === undefined ? 0 : fillShare(fill.value);
+  const fillTone = fill !== undefined && share > 0 ? fill.tone : "none";
 
   const handleClick = (event: ReactMouseEvent<HTMLTableRowElement>) => {
     onClick?.(event);
@@ -61,12 +83,14 @@ export function TableRow({
         {...props}
         onClick={linked ? handleClick : onClick}
         aria-selected={selected ?? ariaSelected}
+        style={fillTone === "none" ? style : { ...style, backgroundSize: `${share * 100}% 100%` }}
         className={cn(
           tableRowVariants({
             density,
             interactive: interactive || linked,
             selected: selected ?? false,
             linked,
+            fill: fillTone,
           }),
           className,
         )}

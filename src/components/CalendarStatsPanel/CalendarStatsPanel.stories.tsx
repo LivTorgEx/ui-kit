@@ -58,7 +58,7 @@ export const Default: Story = {
     dayStats: baseStats,
   },
   render: (args) => (
-    <div className="max-w-xs rounded-2xl border border-gray-800 bg-gray-950 p-4">
+    <div className="max-w-xs border border-gray-800 bg-gray-950 p-4">
       <CalendarStatsPanel {...args} />
     </div>
   ),
@@ -70,7 +70,7 @@ export const EmptyMonth: Story = {
     dayStats: baseStats,
   },
   render: (args) => (
-    <div className="max-w-xs rounded-2xl border border-gray-800 bg-gray-950 p-4">
+    <div className="max-w-xs border border-gray-800 bg-gray-950 p-4">
       <CalendarStatsPanel {...args} />
     </div>
   ),

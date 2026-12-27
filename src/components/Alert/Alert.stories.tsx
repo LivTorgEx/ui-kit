@@ -54,7 +54,7 @@ export const RoleStatus: Story = {
 
 export const AllVariants: Story = {
   render: () => (
-    <div className="flex flex-col gap-3 p-6 max-w-lg bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800">
+    <div className="flex flex-col gap-3 p-6 max-w-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
       <Alert variant="info" title="Info">
         Your bot is running and monitoring the market.
       </Alert>

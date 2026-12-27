@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { DynamicUiButton } from "./nodes/DynamicUiButton";
 import { DynamicUiButtonLink } from "./nodes/DynamicUiButtonLink";
 import { DynamicUiDetail } from "./nodes/DynamicUiDetail";
@@ -32,7 +32,7 @@ export function DynamicUiTree<TNode extends DynamicUiNode>({
       title: getDynamicUiTitle(node),
       value: dataByNodeId[node.id],
       childNodes,
-      children: childNodes.map(renderNode),
+      children: renderNodeList(childNodes),
       renderNode,
       onOpenPage,
     };
@@ -64,9 +64,10 @@ export function DynamicUiTree<TNode extends DynamicUiNode>({
     }
   };
 
-  return (
-    <div className="w-full space-y-4">{(childrenByParent.get(null) ?? []).map(renderNode)}</div>
-  );
+  const renderNodeList = (nodes: readonly TNode[]): ReactNode =>
+    nodes.map((child) => <Fragment key={child.id}>{renderNode(child)}</Fragment>);
+
+  return <div className="w-full space-y-4">{renderNodeList(childrenByParent.get(null) ?? [])}</div>;
 }
 
 function groupChildren<TNode extends DynamicUiNode>(metadata: DynamicUiMetadata<TNode>) {

@@ -2,14 +2,12 @@
 
 import { useId, useMemo, useState } from "react";
 
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "../Command/Command";
+import { Command } from "../Command/Command";
+import { CommandEmpty } from "../Command/CommandEmpty";
+import { CommandGroup } from "../Command/CommandGroup";
+import { CommandInput } from "../Command/CommandInput";
+import { CommandItem } from "../Command/CommandItem";
+import { CommandList } from "../Command/CommandList";
 import { fieldLabelVariants, type FieldSize } from "../Field/_base";
 import { Popover, PopoverContent, PopoverTrigger } from "../Popover/Popover";
 import { AutocompleteStatus } from "../Autocomplete/AutocompleteStatus";
@@ -149,9 +147,10 @@ export function AutocompleteMultiselect<V extends string | number>({
             aria-expanded={open}
             disabled={disabled}
             className={cn(
+              // Square corners by design (first release): no `rounded-*` on the combobox trigger.
               "flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-none border bg-[#0b0d0f] px-2.5 py-1 text-left text-sm text-gray-100 transition-all",
               error
-                ? "border-red-400 focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
+                ? "border-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-400/20 focus:border-rose-400"
                 : "border-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-400/20 focus:border-emerald-400",
               disabled && "opacity-60 cursor-not-allowed",
             )}
@@ -276,7 +275,7 @@ export function AutocompleteMultiselect<V extends string | number>({
         <p
           className={cn(
             "mt-1.5 text-xs",
-            error ? "text-red-500" : "text-gray-500 dark:text-gray-400",
+            error ? "text-rose-400" : "text-gray-500 dark:text-gray-400",
           )}
         >
           {helperText}

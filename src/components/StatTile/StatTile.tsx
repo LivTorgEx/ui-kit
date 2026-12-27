@@ -4,7 +4,7 @@ import type { ReactElement, ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import { useLinkComponent } from "../../hooks/useLinkComponent";
 import { InjectedLink } from "../Link/InjectedLink";
-import { SkeletonBase } from "../Skeleton/SkeletonVariants";
+import { SkeletonBase } from "../Skeleton/SkeletonBase";
 import {
   statTileDeltaVariants,
   statTileIconVariants,

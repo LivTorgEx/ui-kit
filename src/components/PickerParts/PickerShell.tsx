@@ -3,12 +3,13 @@ import type { VariantProps } from "class-variance-authority";
 import { ChevronDown } from "lucide-react";
 import { Button } from "../Button/Button";
 import { FieldWrapper, useFieldControlIds } from "../Field/FieldWrapper";
-import { Icon } from "../Icon/Icon";
+import { Icon, type IconComponent } from "../Icon/Icon";
 import { Popover, PopoverContent, PopoverTrigger } from "../Popover/Popover";
 import {
   pickerPopoverVariants,
   pickerRootVariants,
   pickerStaticTriggerVariants,
+  pickerTriggerVariants,
 } from "./pickerVariants";
 
 /**
@@ -17,8 +18,11 @@ import {
  */
 export type PickerPopoverSize = NonNullable<VariantProps<typeof pickerPopoverVariants>["size"]>;
 
-/** Trigger look; both keep the 36px control height. */
+/** Trigger look; both keep the control height of `PickerSize`. */
 export type PickerVariant = "text" | "field";
+
+/** Trigger height: `md` the 36px Trade control (default), `sm` the 32px toolbar size. */
+export type PickerSize = NonNullable<VariantProps<typeof pickerStaticTriggerVariants>["size"]>;
 
 export interface PickerShellProps {
   /** Field label above the trigger; an empty string or `undefined` hides it. */
@@ -30,11 +34,18 @@ export interface PickerShellProps {
   /** Fill the parent's width and height. */
   block: boolean;
   variant: PickerVariant;
+  /** Trigger height; `md` by default. */
+  size?: PickerSize;
   popoverSize: PickerPopoverSize;
   /** The panel has a provider pane (a wider popover). */
   pane: boolean;
   /** Accessible name of the trigger. */
   ariaLabel?: string;
+  /**
+   * An icon-only trigger with this icon instead of `selection` and the chevron, for a toolbar
+   * item; `ariaLabel` names it and is its tooltip. While static it is a disabled button.
+   */
+  icon?: IconComponent;
   /** Show `selection` without a picker. */
   isStatic: boolean;
   open: boolean;
@@ -46,8 +57,8 @@ export interface PickerShellProps {
 }
 
 /**
- * The picker field: label, hint and error around a 36px trigger (or a static display) that opens
- * the popover panel.
+ * The picker field: label, hint and error around a trigger of `size` (or a static display) that
+ * opens the popover panel. With `icon` the trigger is a square `icon-ghost` button of that icon.
  */
 export function PickerShell({
   label,
@@ -55,9 +66,11 @@ export function PickerShell({
   error,
   block,
   variant,
+  size = "md",
   popoverSize,
   pane,
   ariaLabel,
+  icon,
   isStatic,
   open,
   onOpenChange,
@@ -66,6 +79,7 @@ export function PickerShell({
 }: PickerShellProps) {
   const field = useFieldControlIds({ error, hint });
   const triggerId = field.controlId;
+  const iconOnly = icon !== undefined;
 
   return (
     <FieldWrapper
@@ -77,11 +91,11 @@ export function PickerShell({
       errorId={field.errorId}
       className={pickerRootVariants({ block })}
     >
-      {isStatic ? (
+      {isStatic && !iconOnly ? (
         <div
           id={triggerId}
           aria-describedby={field.describedBy}
-          className={pickerStaticTriggerVariants({ block })}
+          className={pickerStaticTriggerVariants({ block, size })}
         >
           {selection}
         </div>
@@ -96,11 +110,20 @@ export function PickerShell({
               aria-label={ariaLabel}
               aria-describedby={field.describedBy}
               aria-invalid={error ? true : undefined}
-              variant={variant}
-              className="w-full justify-between gap-3 text-left"
+              title={iconOnly ? ariaLabel : undefined}
+              variant={iconOnly ? "icon-ghost" : variant}
+              size={size}
+              disabled={isStatic}
+              className={pickerTriggerVariants({ iconOnly })}
             >
-              {selection}
-              <Icon icon={ChevronDown} size="sm" tone="muted" />
+              {iconOnly ? (
+                <Icon icon={icon} size="sm" tone="current" />
+              ) : (
+                <>
+                  {selection}
+                  <Icon icon={ChevronDown} size="sm" tone="muted" />
+                </>
+              )}
             </Button>
           </PopoverTrigger>
           <PopoverContent

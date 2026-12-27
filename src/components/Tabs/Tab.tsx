@@ -1,6 +1,9 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { Button, type ButtonProps, type ButtonSize } from "../Button/Button";
-import { getTabClassName } from "./tabClasses";
+import { tabVariants } from "./tabClasses";
+import { useTabsContext } from "./tabsContext";
 
 export interface TabProps extends Omit<
   ButtonProps,
@@ -9,9 +12,17 @@ export interface TabProps extends Omit<
   children: ReactNode;
   selected: boolean;
   size?: ButtonSize;
+  /**
+   * The tab shows only an icon (give it an `aria-label`). In a row it has no side padding, so a
+   * row of icon tabs fits a narrow container (for example a picker's category row on a phone).
+   */
+  iconOnly?: boolean;
 }
 
-export function Tab({ children, selected, size = "sm", ...props }: TabProps) {
+/** One tab of a `Tabs` list, laid out for the list's orientation. */
+export function Tab({ children, selected, size = "sm", iconOnly = false, ...props }: TabProps) {
+  const { orientation } = useTabsContext();
+
   return (
     <Button
       {...props}
@@ -20,7 +31,7 @@ export function Tab({ children, selected, size = "sm", ...props }: TabProps) {
       aria-selected={selected}
       variant="ghost"
       size={size}
-      className={getTabClassName(selected)}
+      className={tabVariants({ orientation, selected, iconOnly })}
     >
       {children}
     </Button>

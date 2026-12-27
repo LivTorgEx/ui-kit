@@ -6,22 +6,47 @@
 :root {
   --background: #f9fafb;
   --foreground: #030712;
-  --card: #ffffff;
+  /* Read by the chart package (@ltx-lab/chart), not by kit components. The brand primary is emerald. */
   --border: #e5e7eb;
   --brand-primary: #14b8a6;
-  --brand-primary-hover: #0d9488;
   --trading-long-color: #34d399;
   --trading-short-color: #f87171;
+  /* Chart tokens (@livtorgex/ui-kit/charts): the dark hues one Tailwind step darker. */
+  --ltx-chart-profit: #059669;
+  --ltx-chart-loss: #ef4444;
+  --ltx-chart-profit-muted: #10b981;
+  --ltx-chart-loss-muted: #f87171;
+  --ltx-chart-long: #065f46;
+  --ltx-chart-short: #991b1b;
+  --ltx-chart-funding: #d97706;
+  --ltx-chart-volume: #2563eb;
+  --ltx-chart-volume-muted: #3b82f6;
+  --ltx-chart-grid: #e5e7eb;
+  --ltx-chart-axis: #6b7280;
+  --ltx-chart-crosshair: #9ca3af;
+  --ltx-chart-dot-ring: #ffffff;
 }
 
 .dark {
   color-scheme: dark;
   --background: #030712;
   --foreground: #f9fafb;
-  --card: #111827;
   --border: #1f2937;
   --brand-primary: #14b8a6;
-  --brand-primary-hover: #2dd4bf;
+  /* Chart tokens; `src/charts/chartColors.ts` repeats them as the `var()` fallbacks. */
+  --ltx-chart-profit: #34d399;
+  --ltx-chart-loss: #f87171;
+  --ltx-chart-profit-muted: #6ee7b7;
+  --ltx-chart-loss-muted: #fca5a5;
+  --ltx-chart-long: #047857;
+  --ltx-chart-short: #b91c1c;
+  --ltx-chart-funding: #fbbf24;
+  --ltx-chart-volume: #60a5fa;
+  --ltx-chart-volume-muted: #93c5fd;
+  --ltx-chart-grid: #1f2937;
+  --ltx-chart-axis: #9ca3af;
+  --ltx-chart-crosshair: #4b5563;
+  --ltx-chart-dot-ring: #f8fafc;
 }
 
 body {

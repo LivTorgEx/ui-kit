@@ -35,9 +35,12 @@ const fillVariants = cva(
         line: "rounded-full",
         background: "",
       },
+      // `negative` (rose) is for errors and failed states; `loss` (red) is for losses and the
+      // short / sell direction.
       tone: {
         positive: "bg-emerald-500",
         negative: "bg-rose-500",
+        loss: "bg-red-500",
         warning: "bg-amber-500",
         muted: "bg-gray-500",
       },
@@ -54,10 +57,12 @@ const fillVariants = cva(
     compoundVariants: [
       { tone: "positive", intensity: "background", className: "bg-emerald-500/35" },
       { tone: "negative", intensity: "background", className: "bg-rose-500/35" },
+      { tone: "loss", intensity: "background", className: "bg-red-500/35" },
       { tone: "warning", intensity: "background", className: "bg-amber-500/35" },
       { tone: "muted", intensity: "background", className: "bg-gray-500/20" },
       { tone: "positive", intensity: "segment", className: "bg-emerald-500/20" },
       { tone: "negative", intensity: "segment", className: "bg-rose-500/20" },
+      { tone: "loss", intensity: "segment", className: "bg-red-500/20" },
       { tone: "warning", intensity: "segment", className: "bg-amber-500/20" },
       { tone: "muted", intensity: "segment", className: "bg-gray-500/20" },
     ],

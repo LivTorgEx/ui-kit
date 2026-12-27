@@ -13,6 +13,7 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./charts": "./src/charts/index.ts",
     "./style.css": "./src/style.css"
   },
   "private": false,
@@ -26,6 +27,7 @@
   "peerDependencies": {
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "recharts": "3.11.3",
     "tailwindcss": "^4.0.0"
   },
   "repository": {
@@ -70,6 +72,7 @@
     "prettier": "^3.8.3",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "recharts": "3.11.3",
     "storybook": "^10.3.5",
     "tailwindcss": "^4.2.4",
     "typescript": "^6.0.3",

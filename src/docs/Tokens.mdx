@@ -8,16 +8,35 @@ CSS custom properties defined in `src/style.css`. Consume via `var(--token-name)
 
 ## Semantic tokens
 
-| Token                   | Light                   | Dark                    | Usage                              |
-| ----------------------- | ----------------------- | ----------------------- | ---------------------------------- |
-| `--background`          | `#f9fafb` (gray-50)     | `#030712` (gray-950)    | Page background                    |
-| `--foreground`          | `#030712` (gray-950)    | `#f9fafb` (gray-50)     | Body text                          |
-| `--card`                | `#ffffff`               | `#111827` (gray-900)    | Card/panel backgrounds             |
-| `--border`              | `#e5e7eb` (gray-200)    | `#1f2937` (gray-800)    | Dividers, ring borders             |
-| `--brand-primary`       | `#14b8a6` (teal-500)    | `#14b8a6` (teal-500)    | Primary actions, links             |
-| `--brand-primary-hover` | `#0d9488` (teal-600)    | `#2dd4bf` (teal-400)    | Hover state of primary             |
-| `--trading-long-color`  | `#34d399` (emerald-400) | `#34d399` (emerald-400) | Long direction badges and sliders  |
-| `--trading-short-color` | `#f87171` (red-400)     | `#f87171` (red-400)     | Short direction badges and sliders |
+| Token                   | Light     | Dark      | Usage                                                                                                           |
+| ----------------------- | --------- | --------- | --------------------------------------------------------------------------------------------------------------- |
+| `--background`          | `#f9fafb` | `#030712` | Page background (`body`)                                                                                        |
+| `--foreground`          | `#030712` | `#f9fafb` | Body text (`body`)                                                                                              |
+| `--border`              | `#e5e7eb` | `#1f2937` | Read by the chart package (`@ltx-lab/chart`) for its borders; no kit component reads it                         |
+| `--brand-primary`       | `#14b8a6` | `#14b8a6` | Read by the chart package for its line and area colour; no kit component reads it. The brand primary is emerald |
+| `--trading-long-color`  | `#34d399` | `#34d399` | Long direction badges, sliders and grid panels                                                                  |
+| `--trading-short-color` | `#f87171` | `#f87171` | Short direction badges, sliders and grid panels                                                                 |
+
+## Chart tokens
+
+Used by `@livtorgex/ui-kit/charts`. The charts repeat the dark values as `var()` fallbacks, so a
+chart keeps its colours in an app that does not load the kit stylesheet.
+
+| Token                      | Light     | Dark      |
+| -------------------------- | --------- | --------- |
+| `--ltx-chart-profit`       | `#059669` | `#34d399` |
+| `--ltx-chart-loss`         | `#ef4444` | `#f87171` |
+| `--ltx-chart-profit-muted` | `#10b981` | `#6ee7b7` |
+| `--ltx-chart-loss-muted`   | `#f87171` | `#fca5a5` |
+| `--ltx-chart-long`         | `#065f46` | `#047857` |
+| `--ltx-chart-short`        | `#991b1b` | `#b91c1c` |
+| `--ltx-chart-funding`      | `#d97706` | `#fbbf24` |
+| `--ltx-chart-volume`       | `#2563eb` | `#60a5fa` |
+| `--ltx-chart-volume-muted` | `#3b82f6` | `#93c5fd` |
+| `--ltx-chart-grid`         | `#e5e7eb` | `#1f2937` |
+| `--ltx-chart-axis`         | `#6b7280` | `#9ca3af` |
+| `--ltx-chart-crosshair`    | `#9ca3af` | `#4b5563` |
+| `--ltx-chart-dot-ring`     | `#ffffff` | `#f8fafc` |
 
 ## CSS source
 
@@ -25,21 +44,26 @@ CSS custom properties defined in `src/style.css`. Consume via `var(--token-name)
 :root {
   --background: #f9fafb;
   --foreground: #030712;
-  --card: #ffffff;
   --border: #e5e7eb;
   --brand-primary: #14b8a6;
-  --brand-primary-hover: #0d9488;
   --trading-long-color: #34d399;
   --trading-short-color: #f87171;
+  /* --ltx-chart-*: light values above */
 }
 
 .dark {
+  color-scheme: dark;
   --background: #030712;
   --foreground: #f9fafb;
-  --card: #111827;
   --border: #1f2937;
   --brand-primary: #14b8a6;
-  --brand-primary-hover: #2dd4bf;
+  /* --ltx-chart-*: dark values above; the trading direction tokens keep their :root values */
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 ```
 
@@ -56,22 +80,18 @@ The ui-kit supplies defaults in `src/style.css`. Apps can override these variabl
 
 ## Consuming in apps
 
-### Next.js / landing
+Import `@livtorgex/ui-kit/style.css` once in the app's global stylesheet; the tokens cascade to
+all children. The stylesheet imports Tailwind itself. Point Tailwind at the kit sources with
+`@source`, so it generates the classes the components use:
 
-Import `@livtorgex/ui-kit/style.css` in your root layout. The tokens cascade to all children.
-
-### trading-app/web
-
-Import `@livtorgex/ui-kit/style.css` in `globals.css` alongside the app's styles.
-
-### trading-bot-react
-
-Import `@livtorgex/ui-kit/src/style.css` in `main.tsx` after MUI CSS baseline.
+```css
+@import "@livtorgex/ui-kit/style.css";
+@source "../node_modules/@livtorgex/ui-kit/src";
+```
 
 ## Dark mode activation
 
-The `.dark` class on `<html>` activates all dark tokens. This is driven by:
-
-- **landing / trading-app**: `next-themes` with `attribute="class"`
-- **trading-bot-react**: `ColorModeContextProvider` must toggle `document.documentElement.classList.toggle("dark", mode === "dark")`
-- **Storybook**: `withThemeByClassName` decorator (configured in `.storybook/preview.ts`)
+The `.dark` class on `<html>` (or any ancestor) activates the dark tokens and the kit's `dark:`
+styles. A dark-only app sets `class="dark"` on `<html>`; an app with a theme switch toggles the
+class (for example `next-themes` with `attribute="class"`). Storybook uses the
+`withThemeByClassName` decorator (configured in `.storybook/preview.ts`) and starts dark.

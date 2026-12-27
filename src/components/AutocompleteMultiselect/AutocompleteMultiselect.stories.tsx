@@ -148,7 +148,7 @@ function AllVariantsStory() {
   const [tokens, setTokens] = useState<string[]>([]);
   const [apiKeys, setApiKeys] = useState<number[]>([1]);
   return (
-    <div className="flex max-w-sm flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+    <div className="flex max-w-sm flex-col gap-4 border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
       <AutocompleteMultiselect<string>
         label="Tokens"
         options={TOKEN_OPTIONS}

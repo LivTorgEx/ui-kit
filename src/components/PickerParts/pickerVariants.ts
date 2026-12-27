@@ -14,21 +14,48 @@ export const pickerRootVariants = cva("min-w-0", {
 });
 
 /** The selection without a picker (`disabled`, or nothing to pick), at the trigger's size. */
-export const pickerStaticTriggerVariants = cva("flex min-w-0 items-center gap-3", {
+export const pickerStaticTriggerVariants = cva("flex w-full min-w-0 items-center gap-3", {
   variants: {
     block: {
-      false: "h-9 w-full px-4",
-      true: "h-full w-full px-4",
+      false: "",
+      true: "h-full px-4",
+    },
+    // The trigger's `Button` size: `sm` 32px, `md` 36px.
+    size: {
+      sm: "",
+      md: "",
+    },
+  },
+  compoundVariants: [
+    { block: false, size: "sm", className: "h-8 px-3" },
+    { block: false, size: "md", className: "h-9 px-4" },
+  ],
+  defaultVariants: {
+    block: false,
+    size: "md",
+  },
+});
+
+/**
+ * The picker trigger: the selection lines, then the chevron or search icon at the end.
+ * `iconOnly` is the square toolbar button of a trigger icon, at the `icon-ghost` size.
+ */
+export const pickerTriggerVariants = cva("", {
+  variants: {
+    iconOnly: {
+      true: "",
+      false: "w-full justify-between gap-3 text-left",
     },
   },
   defaultVariants: {
-    block: false,
+    iconOnly: false,
   },
 });
 
 /**
  * Popover width. `default` is a wide panel (two panes with the provider pane); `full` takes the
  * trigger's width, but from `sm` never less than the layout needs.
+ * Square corners by design (first release): no `rounded-*` on the picker.
  */
 export const pickerPopoverVariants = cva("max-w-[calc(100vw-2rem)] overflow-hidden p-0", {
   variants: {
@@ -145,3 +172,36 @@ export const pickerTriggerSideVariants = cva("flex min-w-0 flex-1 items-center g
 
 /** The trigger's value column: one value per line, right-aligned, never truncated. */
 export const pickerTriggerValuesVariants = cva("flex shrink-0 flex-col items-end text-right");
+
+/**
+ * Line 2's details when labeled cells follow them. They give way to the cells by default;
+ * `detailsFirst` keeps their width up to the whole line, so they are cut only at their end.
+ */
+export const pickerLineDetailsVariants = cva("", {
+  variants: {
+    detailsFirst: {
+      true: "max-w-full shrink-0",
+      false: "",
+    },
+  },
+  defaultVariants: {
+    detailsFirst: false,
+  },
+});
+
+/**
+ * Line 2's labeled cells after the details, as one run. By default the run never truncates;
+ * `detailsFirst` lets it take only the room the details leave (cut at its end, or left out when
+ * the line is full).
+ */
+export const pickerLineCellsVariants = cva("", {
+  variants: {
+    detailsFirst: {
+      true: "min-w-0",
+      false: "shrink-0",
+    },
+  },
+  defaultVariants: {
+    detailsFirst: false,
+  },
+});

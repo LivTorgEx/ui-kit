@@ -57,12 +57,12 @@ function DemoCalendar() {
     if (pnl === undefined) return {};
 
     return {
-      bgClassName: pnl >= 0 ? "bg-emerald-500/10" : "bg-rose-500/10",
+      bgClassName: pnl >= 0 ? "bg-emerald-500/10" : "bg-red-500/10",
       content: (
         <div className="space-y-1">
           <p
             className={`text-[11px] font-semibold ${
-              pnl >= 0 ? "text-emerald-300" : "text-rose-300"
+              pnl >= 0 ? "text-emerald-300" : "text-red-300"
             }`}
           >
             {pnl > 0 ? "+" : ""}
@@ -75,7 +75,7 @@ function DemoCalendar() {
   }
 
   return (
-    <div className="max-w-4xl bg-gray-950 p-4 rounded-2xl border border-gray-800">
+    <div className="max-w-4xl bg-gray-950 p-4 border border-gray-800">
       <TradingCalendar month={month} onMonthChange={setMonth} days={days} renderDay={renderDay} />
     </div>
   );
@@ -94,7 +94,7 @@ export const Loading: Story = {
     });
 
     return (
-      <div className="max-w-4xl bg-gray-950 p-4 rounded-2xl border border-gray-800">
+      <div className="max-w-4xl bg-gray-950 p-4 border border-gray-800">
         <TradingCalendar
           month={month}
           onMonthChange={() => undefined}

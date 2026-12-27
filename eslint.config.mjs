@@ -33,4 +33,22 @@ export default [
       ],
     },
   },
+  {
+    // recharts stays inside the chart tier, and the root barrel never pulls the chart tier in:
+    // apps without charts import `@livtorgex/ui-kit` without recharts.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/charts/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [{ name: "recharts", message: "recharts only in src/charts" }],
+          patterns: [
+            { group: ["recharts/*"], message: "recharts only in src/charts" },
+            { group: ["**/charts", "**/charts/**"], message: "root must not import charts" },
+          ],
+        },
+      ],
+    },
+  },
 ];

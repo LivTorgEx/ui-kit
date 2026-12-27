@@ -43,6 +43,37 @@ export const Segments: Story = {
   ),
 };
 
+/** Trading direction: `positive` (emerald) for long and buy, `loss` (red) for short and sell. */
+export const Direction: Story = {
+  render: () => (
+    <div className="flex max-w-sm flex-col gap-4">
+      <ProgressBar
+        ariaLabel="Long grid progress: 6 of 10 intervals from the lower bound"
+        value={6}
+        max={10}
+        tone="positive"
+        appearance="background"
+      />
+      <ProgressBar
+        ariaLabel="Short grid progress: 4 of 10 intervals from the upper bound"
+        value={4}
+        max={10}
+        tone="loss"
+        appearance="background"
+        direction="reverse"
+      />
+      <ProgressBar
+        ariaLabel="Order distribution"
+        appearance="background"
+        segments={[
+          { label: "Buy orders", value: 7, tone: "positive" },
+          { label: "Sell orders", value: 5, tone: "loss" },
+        ]}
+      />
+    </div>
+  ),
+};
+
 /** A meter with a visible label and value; the tone shows how close the value is to the limit. */
 export const Meter: Story = {
   render: () => (

@@ -6,8 +6,11 @@ export interface PickerFacetOption {
   label: string;
 }
 
-/** Text tone of a caller column cell. */
-export type PickerCellTone = "default" | "positive" | "negative" | "muted";
+/**
+ * Text tone of a caller column cell: `loss` (red) for a negative PnL or other negative number,
+ * `negative` (rose) for an error.
+ */
+export type PickerCellTone = "default" | "positive" | "negative" | "loss" | "muted";
 
 /** One caller column of a picker table, for example "Last price" or "Equity". */
 export interface PickerColumn {

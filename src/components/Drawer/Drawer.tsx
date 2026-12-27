@@ -22,7 +22,7 @@ export interface DrawerProps {
   /** Tailwind width/max-width class applied on `>= sm`. Defaults to `sm:max-w-md`. */
   widthClassName?: string;
   /**
-   * Mobile (`<sm`) behavior. Defaults to `"sheet"` — bottom-sheet with top rounded corners.
+   * Mobile (`<sm`) behavior. Defaults to `"sheet"` — bottom-sheet with square corners.
    * Use `"side"` to keep the desktop side anchor on mobile too.
    */
   mobileLayout?: "sheet" | "side";
@@ -35,11 +35,12 @@ const sideAlignment: Record<DrawerSide, string> = {
   top: "sm:items-start sm:justify-stretch",
 };
 
+/** Square corners by design (first release): no `rounded-*` on the drawer or the sheet. */
 const sidePanelShape: Record<DrawerSide, string> = {
-  right: "sm:h-full sm:rounded-l-2xl sm:border-l",
-  left: "sm:h-full sm:rounded-r-2xl sm:border-r",
-  bottom: "sm:w-full sm:rounded-t-2xl sm:border-t",
-  top: "sm:w-full sm:rounded-b-2xl sm:border-b",
+  right: "sm:h-full sm:border-l",
+  left: "sm:h-full sm:border-r",
+  bottom: "sm:w-full sm:border-t",
+  top: "sm:w-full sm:border-b",
 };
 
 export function Drawer({
@@ -70,9 +71,7 @@ export function Drawer({
   const mobileContainer =
     mobileLayout === "sheet" ? "items-end justify-end" : sideAlignment[side].replace(/sm:/g, "");
   const mobilePanelShape =
-    mobileLayout === "sheet"
-      ? "max-h-[88vh] rounded-t-2xl"
-      : sidePanelShape[side].replace(/sm:/g, "");
+    mobileLayout === "sheet" ? "max-h-[88vh]" : sidePanelShape[side].replace(/sm:/g, "");
 
   return (
     <div
