@@ -1,37 +1,29 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { Check } from "lucide-react";
-import { useLinkComponent } from "../../hooks/useLinkComponent";
-import { cn } from "../../utils/cn";
-import { menuContentVariants, menuOptionVariants } from "../DropdownMenu/menuVariants";
-import { InjectedLink } from "../Link/InjectedLink";
-import { PopoverContent, type PopoverContentProps } from "../Popover/Popover";
-import { ActionMenuItem } from "./ActionMenuItem";
-import { ActionMenuSubmenu } from "./ActionMenuSubmenu";
-import { actionMenuBlocks, hasCheckColumn } from "./actionMenuBlocks";
 import {
-  focusMenuStart,
-  focusOnPointerMove,
-  handleMenuKeyDown,
-  type MenuTypeahead,
-} from "./actionMenuNavigation";
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
+import { cn } from "../../utils/cn";
+import { menuContentVariants } from "../DropdownMenu/menuVariants";
+import { PopoverContent, type PopoverContentProps } from "../Popover/Popover";
+import { ActionMenuRows } from "./ActionMenuRows";
+import type { ActionMenuSubmenuLevel } from "./ActionMenuSubmenu";
+import { focusMenuStart, handleMenuKeyDown, type MenuTypeahead } from "./actionMenuNavigation";
 import type {
   ActionMenuAlign,
   ActionMenuEntry,
   ActionMenuInitialFocus,
   ActionMenuSide,
   ActionMenuSize,
+  ActionMenuSubmenuItem,
 } from "./actionMenuTypes";
-import {
-  actionMenuCheckVariants,
-  actionMenuGroupVariants,
-  actionMenuLabelVariants,
-  actionMenuListVariants,
-  actionMenuRowContentVariants,
-  actionMenuRowLabelVariants,
-  actionMenuSeparatorVariants,
-} from "./actionMenuVariants";
+import { actionMenuListVariants } from "./actionMenuVariants";
 
 /**
  * How long an open submenu stays open after the pointer moves onto another row, so a pointer
@@ -115,12 +107,21 @@ export function ActionMenuItems({
   onPointerEnter,
   onContextMenu,
 }: ActionMenuItemsProps) {
-  const linkComponent = useLinkComponent();
   const levelId = useId();
   const [submenu, setSubmenu] = useState<OpenSubmenu | null>(null);
   const typeaheadRef = useRef<MenuTypeahead>({ query: "", lastKeyAt: 0 });
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const checkColumn = hasCheckColumn(items);
+  // The latest open submenu and the latest `onCloseMenu` / `onReturnFocus`, for the rows'
+  // callbacks: they stay the same functions, so an unchanged row does not render again when
+  // this level renders with new callbacks from its parent.
+  const submenuRef = useRef(submenu);
+  const parentCallbacksRef = useRef({ onCloseMenu, onReturnFocus });
+  useLayoutEffect(() => {
+    submenuRef.current = submenu;
+  }, [submenu]);
+  useLayoutEffect(() => {
+    parentCallbacksRef.current = { onCloseMenu, onReturnFocus };
+  }, [onCloseMenu, onReturnFocus]);
 
   useEffect(
     () => () => {
@@ -129,184 +130,94 @@ export function ActionMenuItems({
     [],
   );
 
-  const cancelSubmenuClose = () => {
+  const cancelSubmenuClose = useCallback(() => {
     if (closeTimerRef.current === null) return;
     clearTimeout(closeTimerRef.current);
     closeTimerRef.current = null;
-  };
+  }, []);
 
-  const closeSubmenu = () => {
+  const closeSubmenu = useCallback(() => {
     cancelSubmenuClose();
     setSubmenu(null);
-  };
+  }, [cancelSubmenuClose]);
 
   /** The pointer moved over a row: a submenu row opens its submenu, another row closes it. */
-  const hoverRow = (submenuId: string | null) => {
-    if (submenuId !== null) {
+  const hoverRow = useCallback(
+    (submenuId: string | null) => {
+      if (submenuId !== null) {
+        cancelSubmenuClose();
+        if (submenuRef.current?.id !== submenuId) setSubmenu({ id: submenuId, focus: "none" });
+        return;
+      }
+      if (submenuRef.current === null || closeTimerRef.current !== null) return;
+      closeTimerRef.current = setTimeout(() => {
+        closeTimerRef.current = null;
+        setSubmenu(null);
+      }, SUBMENU_CLOSE_DELAY_MS);
+    },
+    [cancelSubmenuClose],
+  );
+
+  const openSubmenu = useCallback(
+    (submenuId: string) => {
       cancelSubmenuClose();
-      if (submenu?.id !== submenuId) setSubmenu({ id: submenuId, focus: "none" });
-      return;
-    }
-    if (submenu === null || closeTimerRef.current !== null) return;
-    closeTimerRef.current = setTimeout(() => {
-      closeTimerRef.current = null;
-      setSubmenu(null);
-    }, SUBMENU_CLOSE_DELAY_MS);
-  };
+      setSubmenu({ id: submenuId, focus: "first" });
+    },
+    [cancelSubmenuClose],
+  );
+
+  const closeSubmenuOf = useCallback(
+    (submenuId: string) => {
+      cancelSubmenuClose();
+      setSubmenu((current) => (current?.id === submenuId ? null : current));
+    },
+    [cancelSubmenuClose],
+  );
+
+  const closeMenu = useCallback(() => parentCallbacksRef.current.onCloseMenu(), []);
+
+  const returnFocus = useCallback(() => parentCallbacksRef.current.onReturnFocus(), []);
 
   /** A row of a submenu closes the whole menu: its submenu starts closing with the rest. */
-  const closeMenuFromSubmenu = () => {
+  const closeMenuFromSubmenu = useCallback(() => {
     closeSubmenu();
-    onCloseMenu();
-  };
+    parentCallbacksRef.current.onCloseMenu();
+  }, [closeSubmenu]);
 
-  const run = (keepOpen: boolean, handler: () => void) => {
+  const run = useCallback((keepOpen: boolean, handler: () => void) => {
     if (!keepOpen) {
-      onReturnFocus();
-      onCloseMenu();
+      parentCallbacksRef.current.onReturnFocus();
+      parentCallbacksRef.current.onCloseMenu();
     }
     handler();
-  };
+  }, []);
 
-  const labelEntryId = (id: string) => `${levelId}-label-${id}`;
-
-  const renderEntry = (item: ActionMenuEntry): ReactNode => {
-    switch (item.kind) {
-      case "separator":
-        return (
-          <div
-            key={item.id}
-            role="separator"
-            aria-orientation="horizontal"
-            className={actionMenuSeparatorVariants()}
-          />
-        );
-      case "label":
-        return (
-          <div
-            key={item.id}
-            id={labelEntryId(item.id)}
-            className={actionMenuLabelVariants({ size })}
-          >
-            {item.label}
-          </div>
-        );
-      case "link": {
-        const className = menuOptionVariants({ size, itemAppearance: "list", selected: false });
-        const content = (
-          <span className={actionMenuRowContentVariants()}>
-            {checkColumn ? (
-              <Check
-                aria-hidden="true"
-                size={14}
-                className={actionMenuCheckVariants({ checked: false })}
-              />
-            ) : null}
-            {item.icon ? (
-              <span aria-hidden="true" className="flex shrink-0">
-                {item.icon}
-              </span>
-            ) : null}
-            <span data-action-menu-label="" className={actionMenuRowLabelVariants()}>
-              {item.label}
-            </span>
-          </span>
-        );
-        const onPointerMove = (event: Parameters<typeof focusOnPointerMove>[0]) => {
-          focusOnPointerMove(event);
-          hoverRow(null);
-        };
-        return item.external ? (
-          <a
-            key={item.id}
-            href={item.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            role="menuitem"
-            tabIndex={-1}
-            data-action-menu-item=""
-            className={className}
-            onPointerMove={onPointerMove}
-            onClick={onCloseMenu}
-          >
-            {content}
-            <span className="sr-only"> {externalLabel}</span>
-          </a>
-        ) : (
-          <InjectedLink
-            key={item.id}
-            component={linkComponent}
-            href={item.href}
-            role="menuitem"
-            tabIndex={-1}
-            data-action-menu-item=""
-            className={className}
-            onPointerMove={onPointerMove}
-            onClick={onCloseMenu}
-          >
-            {content}
-          </InjectedLink>
-        );
-      }
-      case "submenu":
-        return (
-          <ActionMenuSubmenu
-            key={item.id}
-            item={item}
-            size={size}
-            checkColumn={checkColumn}
-            open={submenu?.id === item.id}
-            onOpen={() => {
-              cancelSubmenuClose();
-              setSubmenu({ id: item.id, focus: "first" });
-            }}
-            onClose={() => {
-              cancelSubmenuClose();
-              setSubmenu((current) => (current?.id === item.id ? null : current));
-            }}
-            onHover={() => hoverRow(item.id)}
-          >
-            {(level) => (
-              <ActionMenuItems
-                items={item.items}
-                labelledBy={level.labelledBy}
-                size={size}
-                externalLabel={externalLabel}
-                side={level.position.side}
-                align={level.position.align}
-                sideOffset={level.position.sideOffset}
-                alignOffset={level.position.alignOffset}
-                initialFocus={submenu?.id === item.id ? submenu.focus : "none"}
-                onCloseMenu={closeMenuFromSubmenu}
-                onReturnFocus={onReturnFocus}
-                onCloseLevel={level.onCloseLevel}
-                onEscapeKeyDown={level.onEscapeKeyDown}
-                id={level.id}
-                contentRef={level.contentRef}
-                onCloseAutoFocus={level.onCloseAutoFocus}
-                onPointerDownOutside={level.onPointerDownOutside}
-                onFocusOutside={level.onFocusOutside}
-                onPointerEnter={cancelSubmenuClose}
-              />
-            )}
-          </ActionMenuSubmenu>
-        );
-      case "action":
-      case "checkbox":
-      case "radio":
-      case "toggle":
-        return (
-          <ActionMenuItem
-            key={item.id}
-            item={item}
-            size={size}
-            checkColumn={checkColumn}
-            onRun={run}
-            onHover={() => hoverRow(null)}
-          />
-        );
-    }
-  };
+  const renderSubmenu = useCallback(
+    (item: ActionMenuSubmenuItem, level: ActionMenuSubmenuLevel) => (
+      <ActionMenuItems
+        items={item.items}
+        labelledBy={level.labelledBy}
+        size={size}
+        externalLabel={externalLabel}
+        side={level.position.side}
+        align={level.position.align}
+        sideOffset={level.position.sideOffset}
+        alignOffset={level.position.alignOffset}
+        initialFocus={submenu?.id === item.id ? submenu.focus : "none"}
+        onCloseMenu={closeMenuFromSubmenu}
+        onReturnFocus={returnFocus}
+        onCloseLevel={level.onCloseLevel}
+        onEscapeKeyDown={level.onEscapeKeyDown}
+        id={level.id}
+        contentRef={level.contentRef}
+        onCloseAutoFocus={level.onCloseAutoFocus}
+        onPointerDownOutside={level.onPointerDownOutside}
+        onFocusOutside={level.onFocusOutside}
+        onPointerEnter={cancelSubmenuClose}
+      />
+    ),
+    [size, externalLabel, submenu, closeMenuFromSubmenu, returnFocus, cancelSubmenuClose],
+  );
 
   return (
     <PopoverContent
@@ -366,22 +277,19 @@ export function ActionMenuItems({
       }}
       onClick={(event) => event.stopPropagation()}
     >
-      {actionMenuBlocks(items).map((block) =>
-        block.kind === "entry" ? (
-          renderEntry(block.entry)
-        ) : (
-          <div
-            key={block.id}
-            role="group"
-            aria-labelledby={
-              block.labelEntryId === null ? undefined : labelEntryId(block.labelEntryId)
-            }
-            className={actionMenuGroupVariants()}
-          >
-            {block.entries.map(renderEntry)}
-          </div>
-        ),
-      )}
+      <ActionMenuRows
+        items={items}
+        size={size}
+        externalLabel={externalLabel}
+        levelId={levelId}
+        openSubmenuId={submenu === null ? null : submenu.id}
+        onHoverRow={hoverRow}
+        onRun={run}
+        onCloseMenu={closeMenu}
+        onOpenSubmenu={openSubmenu}
+        onCloseSubmenu={closeSubmenuOf}
+        renderSubmenu={renderSubmenu}
+      />
     </PopoverContent>
   );
 }

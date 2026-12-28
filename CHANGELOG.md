@@ -239,6 +239,14 @@ once tagged releases begin.
   unchanged; above it the first and last labels and the label count stay, and the labels between
   sit on nearby bucket times. A 4,392-row chart measured 5,688 labels on its first render and
   now 128.
+- `ActionMenu` / `ContextMenu`: a closed menu built all of its rows each time its parent rendered,
+  and the popover threw them away, so a toolbar of closed menus (a chart's, with a time zone menu
+  of about 100 rows among them) paid for every row on every state change. The rows now render
+  inside the popover content (`ActionMenuRows`), only while the menu is open and while it animates
+  closed. An open menu renders its rows again only when its items, size or open submenu change,
+  and a row (`ActionMenuItem`, memoized) only when its own item changes: the menu passes the rows
+  stable callbacks that call its latest `onCloseMenu` / `onReturnFocus`. Rows, keyboard, hover,
+  focus, submenus and callbacks are unchanged.
 
 ### Changed
 

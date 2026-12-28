@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { memo, useId } from "react";
 import { Check, Star } from "lucide-react";
 import { cn } from "../../utils/cn";
 import { menuOptionVariants } from "../DropdownMenu/menuVariants";
@@ -68,9 +68,16 @@ function rowHandler(item: ActionMenuSelectableItem): () => void {
 /**
  * One selectable row: `menuitem` (action), `menuitemcheckbox` (checkbox with a check, toggle with
  * a switch) or `menuitemradio` (radio with a check), with an optional icon, description line,
- * shortcut keys and trailing favourite star.
+ * shortcut keys and trailing favourite star. Memoized: the menu level passes stable `onRun` and
+ * `onHover`, so the row renders again only when its `item`, `size` or `checkColumn` changes.
  */
-export function ActionMenuItem({ item, size, checkColumn, onRun, onHover }: ActionMenuItemProps) {
+export const ActionMenuItem = memo(function ActionMenuItem({
+  item,
+  size,
+  checkColumn,
+  onRun,
+  onHover,
+}: ActionMenuItemProps) {
   const labelId = useId();
   const descriptionId = useId();
   const keys = item.shortcut ? shortcutKeys(item.shortcut) : [];
@@ -169,4 +176,4 @@ export function ActionMenuItem({ item, size, checkColumn, onRun, onHover }: Acti
       </button>
     </div>
   );
-}
+});
