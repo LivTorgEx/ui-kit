@@ -9,7 +9,7 @@
     "src",
     "README.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "NOTICE"
   ],
   "exports": {
     ".": "./src/index.ts",
@@ -51,7 +51,7 @@
     "ui-kit",
     "livtorgex"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "packageManager": "pnpm@12.29.0",
   "devDependencies": {
     "@fontsource/inter": "^5.2.8",

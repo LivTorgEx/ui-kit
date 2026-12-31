@@ -3,3 +3,6 @@ dist/
 storybook-static/
 .DS_Store
 *.log
+
+# Mascot simulation scratch files (agents run headless physics checks here)
+.*-sim/

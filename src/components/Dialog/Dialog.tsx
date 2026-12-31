@@ -17,6 +17,7 @@ import { X } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { Button } from "../Button/Button";
+import { registerModalSurface } from "../../context/modalSurfaceStore";
 import { PortalContainerContext } from "../../context/PortalContainerContext";
 import { cn } from "../../utils/cn";
 
@@ -148,9 +149,18 @@ export function Dialog({
     () => true,
     () => false,
   );
+  /** Removes the open dialog from the modal surfaces (`modalSurfaceStore`). */
+  const leaveSurfacesRef = useRef<(() => void) | null>(null);
   /** The `<dialog>` element: the kit overlays inside the dialog portal into it. */
   const [portalContainer, setPortalContainer] = useState<HTMLDialogElement | null>(null);
   const attachDialog = useCallback((node: HTMLDialogElement | null) => {
+    // Detached (closed without `mountOnInit`, or unmounted): React detaches the ref before it
+    // removes the element, so the dialog leaves the modal surfaces while it is still in the
+    // document and the assistant layer inside moves out with its focus kept.
+    if (node === null) {
+      leaveSurfacesRef.current?.();
+      leaveSurfacesRef.current = null;
+    }
     dialogRef.current = node;
     setPortalContainer(node);
   }, []);
@@ -186,9 +196,17 @@ export function Dialog({
         dialog.showModal();
         initialFocusRef?.current?.focus();
       }
+      // The open modal dialog joins the modal surfaces once; a re-run finds it joined.
+      if (dialog?.open && leaveSurfacesRef.current === null) {
+        leaveSurfacesRef.current = registerModalSurface({ kind: "dialog", element: dialog });
+      }
       return;
     }
 
+    // Leave the modal surfaces before closing (with `mountOnInit` the element stays), so the
+    // assistant layer inside moves out first.
+    leaveSurfacesRef.current?.();
+    leaveSurfacesRef.current = null;
     // Closed: the dialog element is closed here, or (without `mountOnInit`) already removed.
     if (dialog?.open) dialog.close();
     const saved = returnFocusRef.current;
@@ -308,9 +326,14 @@ export function Dialog({
         backdropPressRef.current = false;
         if (pressedBackdrop && event.target === event.currentTarget) onOpenChange(false);
       }}
+      // A drag shifts the insets the `m-auto` box centres in, by the same amount on both sides.
+      // A transform would move it the same but make it the containing block of fixed
+      // descendants, such as the assistant layer that moves into the open dialog.
       style={{
         display: open ? "flex" : "none",
-        transform: draggable ? `translate3d(${offset.x}px, ${offset.y}px, 0)` : undefined,
+        ...(draggable
+          ? { top: offset.y, bottom: -offset.y, left: offset.x, right: -offset.x }
+          : undefined),
       }}
       className={cn(dialogVariants({ size, height, fullScreen }), className)}
     >

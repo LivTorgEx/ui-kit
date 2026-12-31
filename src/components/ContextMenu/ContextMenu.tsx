@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { ActionMenuItems } from "../ActionMenu/ActionMenuItems";
 import type { ActionMenuEntry, ActionMenuSize } from "../ActionMenu/actionMenuTypes";
 import { Popover, PopoverAnchor } from "../Popover/Popover";
@@ -43,13 +43,26 @@ export function ContextMenu({
   size = "default",
 }: ContextMenuProps) {
   const returnFocusRef = useRef<HTMLElement | null>(null);
-  const x = point?.x ?? 0;
-  const y = point?.y ?? 0;
+  // The last point the menu opened at. Without a point the anchor stays there, so the menu
+  // fades out in place instead of jumping to the top-left corner.
+  const lastPointRef = useRef<ContextMenuPoint>({ x: 0, y: 0 });
+  useLayoutEffect(() => {
+    if (point !== null) lastPointRef.current = point;
+  }, [point]);
+  const x = point?.x;
+  const y = point?.y;
   // A zero-size anchor at the point. A new object only when the point moves, so the popover
-  // positions again only then.
+  // positions again only then. The popover takes a new anchor one frame late, so on opening it
+  // first measures the previous one; that one reads the last point, which the layout effect
+  // above has already set, so the menu never shows at an old place.
   const virtualRef = useMemo(
     () => ({
-      current: { getBoundingClientRect: () => DOMRect.fromRect({ x, y, width: 0, height: 0 }) },
+      current: {
+        getBoundingClientRect: () => {
+          const at = x === undefined || y === undefined ? lastPointRef.current : { x, y };
+          return DOMRect.fromRect({ x: at.x, y: at.y, width: 0, height: 0 });
+        },
+      },
     }),
     [x, y],
   );

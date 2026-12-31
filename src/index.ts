@@ -111,6 +111,15 @@ export * from "./components/FileDropHint/FileDropHint";
 export * from "./components/AttachmentTile/AttachmentTile";
 export * from "./components/Lightbox/Lightbox";
 export * from "./components/MediaFrame/MediaFrame";
+export * from "./components/FloatingPanel/index";
+export * from "./components/ChatThread/index";
+export * from "./components/ChatMessage/index";
+export * from "./components/ChatComposer/index";
+export * from "./components/ActionConfirmCard/index";
+export * from "./components/AssistantLayer/index";
+export * from "./components/Spotlight/index";
+export * from "./components/InlineConfirm/index";
+export * from "./mascot/index";
 export { formatDateRange, resolveDateRangePreset } from "./components/DateRangeField/dateRange";
 export type {
   DateRange,
@@ -136,6 +145,9 @@ export type {
 export { ConfirmationProvider } from "./context/ConfirmationContext";
 export { useHotkey } from "./hooks/useHotkey";
 export type { UseHotkeyOptions } from "./hooks/useHotkey";
+export { useMediaQuery } from "./hooks/useMediaQuery";
+export { useVisualViewportBounds } from "./hooks/useVisualViewportBounds";
+export type { VisualViewportBounds } from "./hooks/useVisualViewportBounds";
 export { useLinkComponent } from "./hooks/useLinkComponent";
 export type { LinkComponent, LinkComponentProps } from "./hooks/useLinkComponent";
 export { LinkProvider } from "./context/LinkContext";

@@ -1,6 +1,6 @@
 # @livtorgex/ui-kit
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Storybook](https://img.shields.io/badge/Storybook-FF4785?logo=storybook&logoColor=white)](https://ui.livtorgex.com)
 [![Made by LivTorgEx](https://img.shields.io/badge/made%20by-livtorgex.com-0d9488)](https://livtorgex.com)
 
@@ -58,6 +58,16 @@ The official design system and React component library for the
 | `TimeframePicker`                          | Chart header timeframes: favorites inline, a grouped menu of all with a check and favorite stars                 |
 | `Toolbar` / `ToolbarGroup`                 | `role="toolbar"` row or column, one Tab stop with roving arrow-key focus; `inline` or `floating`, `density`      |
 | `ToolbarSeparator`                         | Hairline between toolbar items or groups, across the toolbar's orientation                                       |
+| `FloatingPanel`                            | Non-modal panel over the page: drag to move, dock left, right or bottom, resize, minimize; layout can be stored  |
+| `ChatThread`                               | Chat message list that stays at the latest message; scrolled up, "Jump to latest" with the new-message count     |
+| `ChatMessage`                              | User, assistant, system and tool messages: avatar, author, time, streaming, error with Retry and actions         |
+| `ChatComposer`                             | Chat input: growing field, Enter sends (IME-safe), Shift+Enter adds a line, Send / Stop, slots, length hint      |
+| `ActionConfirmCard`                        | An assistant action awaiting the user: details, expiry countdown, Confirm / Reject and the final status          |
+| `InlineConfirm`                            | Confirm an action in place of its row (Cancel / Confirm, loading, error) instead of a dialog that dims the page  |
+| `MascotColumn`                             | Assistant's floating column by the mascot: composer, confirm, status, answer, notices; avoids Spotlight          |
+| `MascotSurface`                            | One square surface of the column: tone stripe, header, footer, a body clamped to 3 or 8 lines that streams       |
+| `MascotStatus`                             | The assistant's run status: state icon, label, step count, Stop, actions and the last tool lines                 |
+| `useVisualViewportBounds`                  | Hook: the layout-viewport pixels the visual viewport hides above and below (a soft keyboard)                     |
 
 ## Blocks
 
@@ -188,4 +198,6 @@ For security disclosures, see [SECURITY.md](./SECURITY.md).
 
 ## License
 
-[MIT](./LICENSE) © [LivTorgEx](https://livtorgex.com)
+[Apache-2.0](./LICENSE) © [LivTorgEx](https://livtorgex.com)
+
+Anyone may use, change and distribute the kit, also in commercial products. If you distribute it or a work based on it, keep the [NOTICE](./NOTICE) file and show its attribution to LivTorgEx where your product lists its third-party notices.

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { Button } from "../Button/Button";
+import { registerModalSurface } from "../../context/modalSurfaceStore";
 import { cn } from "../../utils/cn";
 import { CloseIcon } from "../../icons/CloseIcon";
 
@@ -52,12 +53,16 @@ export function Drawer({
   widthClassName = "sm:max-w-md",
   mobileLayout = "sheet",
 }: DrawerProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      // An Escape that something above the drawer already handled (a menu inside it, the
+      // assistant layer) is not for the drawer.
+      if (e.key === "Escape" && !e.defaultPrevented) onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -65,6 +70,14 @@ export function Drawer({
       window.removeEventListener("keydown", onKey);
     };
   }, [open, onClose]);
+
+  // The open drawer is a modal surface (`modalSurfaceStore`). Its own effect, so a new `onClose`
+  // does not move it above surfaces that opened after it.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!open || root === null) return;
+    return registerModalSurface({ kind: "drawer", element: root });
+  }, [open]);
 
   if (!open) return null;
 
@@ -75,6 +88,7 @@ export function Drawer({
 
   return (
     <div
+      ref={rootRef}
       className={cn("fixed inset-0 z-50 flex", mobileContainer, sideAlignment[side])}
       role="dialog"
       aria-modal="true"

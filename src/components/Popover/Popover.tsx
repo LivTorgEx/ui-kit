@@ -31,8 +31,9 @@ export const PopoverContent: React.ForwardRefExoticComponent<
           sideOffset={sideOffset}
           collisionPadding={popoverCollisionPadding(collisionPadding, insets)}
           className={cn(
-            // Square corners by design (first release): no `rounded-*` on popovers.
-            "z-50 w-72 border border-gray-200 bg-white p-1 text-gray-900 shadow-lg outline-none",
+            // Square corners by design (first release): no `rounded-*` on popovers. The content
+            // takes pointer events even when its container takes none (the `AssistantLayer` host).
+            "pointer-events-auto z-50 w-72 border border-gray-200 bg-white p-1 text-gray-900 shadow-lg outline-none",
             "dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100",
             "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
             className,
