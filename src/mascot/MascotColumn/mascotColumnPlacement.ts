@@ -150,9 +150,11 @@ export function mascotColumnPlacement(input: MascotColumnPlacementInput): Mascot
   if (avoid === null) return place(candidates[0], input, width).placement;
   for (const layout of layouts.slice(1)) candidates.push({ layout, grow, edge: false });
   for (const layout of layouts) candidates.push({ layout, grow: other, edge: false });
-  // The bounds edge away from the ring: the top edge for a ring in the lower half.
-  const ringCentreY = (avoid.ring.top + avoid.ring.bottom) / 2;
-  const away: MascotColumnGrow = ringCentreY > (bounds.top + bounds.bottom) / 2 ? "down" : "up";
+  // The bounds edge away from the ring (the docked hint while the ring hides): the top edge for
+  // a ring in the lower half.
+  const shown = avoid.ring === null ? avoid.hint : avoid.ring;
+  const shownCentreY = (shown.top + shown.bottom) / 2;
+  const away: MascotColumnGrow = shownCentreY > (bounds.top + bounds.bottom) / 2 ? "down" : "up";
   for (const layout of layouts) candidates.push({ layout, grow: away, edge: true });
   const tries = candidates.map((candidate) => place(candidate, input, width));
   const clear = tries.filter(

@@ -2,10 +2,14 @@ import type { SpotlightRect } from "../components/Spotlight/spotlightPlacement";
 
 /**
  * Where the shown `Spotlight` is, viewport px: its ring, and its hint bubble (null for a secret
- * target, which has no bubble). Null while no Spotlight shows anything. The assistant's
- * `MascotColumn` reads it to keep clear of both.
+ * target, which has no bubble); or only its docked bubble, with no ring, while a
+ * `whenHidden="dock"` target has no place. Null while no Spotlight shows anything. The
+ * assistant's `MascotColumn` reads it to keep clear of both.
  */
-export type SpotlightPlace = { ring: SpotlightRect; hint: SpotlightRect | null } | null;
+export type SpotlightPlace =
+  | { ring: SpotlightRect; hint: SpotlightRect | null }
+  | { ring: null; hint: SpotlightRect }
+  | null;
 
 /**
  * The place of the shown Spotlight. A module store like `modalSurfaceStore`, so every reader

@@ -18,7 +18,12 @@ import { publishSpotlightPlace } from "../../context/spotlightPlaceStore";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useVisualViewportBounds } from "../../hooks/useVisualViewportBounds";
 import { SpotlightHint, type SpotlightLabels } from "./SpotlightHint";
-import { spotlightHintPosition, spotlightRing, type SpotlightRect } from "./spotlightPlacement";
+import {
+  spotlightDockPosition,
+  spotlightHintPosition,
+  spotlightRing,
+  type SpotlightRect,
+} from "./spotlightPlacement";
 import { spotlightRingVariants, spotlightVariants } from "./spotlightVariants";
 
 const DEFAULT_SPOTLIGHT_LABELS: SpotlightLabels = {
@@ -62,6 +67,14 @@ export interface SpotlightProps {
   /** Shows a close button; Escape inside the bubble calls it too. */
   onClose?: () => void;
   labels?: Partial<SpotlightLabels>;
+  /**
+   * The bubble while the target has no place (gone, no size, or its getter returns null): `hide`
+   * (the default) hides it with the ring; `dock` hides only the ring and keeps the bubble, with
+   * its hint and all its buttons, at the bottom left corner of the viewport (inside the app's
+   * fixed bars and the visual viewport), until the target shows again and it goes back beside
+   * the ring. A secret target has no bubble either way.
+   */
+  whenHidden?: "hide" | "dock";
 }
 
 /** `useSyncExternalStore` subscription for a value that never changes after hydration. */
@@ -96,9 +109,11 @@ function readTarget(target: SpotlightTarget): SpotlightRect | null {
  * follows the target every frame (scrolling, a moving window, a resize, a zoomed chart) and
  * hides while the target is gone or has no size; the bubble sits below the target, or above it
  * without room, inside the viewport, the app's fixed bars and the visual viewport (above a soft
- * keyboard). An element is scrolled into view when it becomes the target. The ring never takes
- * the pointer, so the element stays usable; nothing takes focus. The ring and bubble rects are
- * published to `spotlightPlaceStore`, so the assistant's column keeps clear of them.
+ * keyboard). The bubble hides with the ring, or with `whenHidden="dock"` waits at the bottom left
+ * corner of that room with its buttons. An element is scrolled into view when it becomes the
+ * target. The ring never takes the pointer, so the element stays usable; nothing takes focus.
+ * The ring and bubble rects are published to `spotlightPlaceStore`, so the assistant's column
+ * keeps clear of them.
  *
  * Render it inside `AssistantLayer`, so it shows above drawers and inside an open dialog. It
  * renders into the nearest kit portal container (`document.body` outside one, above the page at
@@ -116,6 +131,7 @@ export function Spotlight({
   onEnd,
   onClose,
   labels,
+  whenHidden = "hide",
 }: SpotlightProps) {
   const text: SpotlightLabels = { ...DEFAULT_SPOTLIGHT_LABELS, ...labels };
   const container = useContext(PortalContainerContext);
@@ -176,15 +192,15 @@ export function Spotlight({
       last = key;
 
       ring.toggleAttribute("data-hidden", rect === null);
-      bubble?.toggleAttribute("data-hidden", rect === null);
-      if (rect === null) {
-        publishSpotlightPlace(owner, null);
-        return;
+      const box = rect === null ? null : spotlightRing(rect);
+      if (box !== null) {
+        placeBox(ring, box.left, box.top, box.right - box.left, box.bottom - box.top);
       }
-      const box = spotlightRing(rect);
-      placeBox(ring, box.left, box.top, box.right - box.left, box.bottom - box.top);
-      if (bubble === null) {
-        publishSpotlightPlace(owner, { ring: box, hint: null });
+      // While the target has no place, a hiding bubble goes with the ring and a docking one stays.
+      const hideBubble = box === null && whenHidden === "hide";
+      bubble?.toggleAttribute("data-hidden", hideBubble);
+      if (bubble === null || hideBubble) {
+        publishSpotlightPlace(owner, box === null ? null : { ring: box, hint: null });
         return;
       }
       const bounds: SpotlightRect = {
@@ -195,19 +211,28 @@ export function Spotlight({
       };
       const width = bubble.offsetWidth;
       const height = bubble.offsetHeight;
-      const at = spotlightHintPosition(box, width, height, bounds);
+      const at =
+        box === null
+          ? spotlightDockPosition(height, bounds)
+          : spotlightHintPosition(box, width, height, bounds);
       placeBox(bubble, at.x, at.y);
-      publishSpotlightPlace(owner, {
-        ring: box,
-        hint: { left: at.x, top: at.y, right: at.x + width, bottom: at.y + height },
-      });
+      const hintBox: SpotlightRect = {
+        left: at.x,
+        top: at.y,
+        right: at.x + width,
+        bottom: at.y + height,
+      };
+      publishSpotlightPlace(
+        owner,
+        box === null ? { ring: null, hint: hintBox } : { ring: box, hint: hintBox },
+      );
     };
     follow();
     return () => {
       window.cancelAnimationFrame(frame);
       publishSpotlightPlace(owner, null);
     };
-  }, [kind, element, isClient, insets, visual, showHint, owner]);
+  }, [kind, element, isClient, insets, visual, showHint, whenHidden, owner]);
 
   if (target === null || !isClient) return null;
 

@@ -170,3 +170,70 @@ export const Tour: Story = {
     );
   },
 };
+
+/** Two dots on a strip three times wider than its box; the second starts out of view. */
+const stripPlaces: readonly StoryPlace[] = [
+  { x: 0.1, y: 0.6, hint: "The last candle: the forecast starts here." },
+  { x: 0.8, y: 0.3, hint: "The target, right of the box: scroll the strip to show it." },
+];
+
+/**
+ * `whenHidden="dock"`: a tour over places on a strip that scrolls sideways, like a chart. The
+ * getter returns null while its place is out of the box, so the ring hides and the bubble docks
+ * at the bottom left corner of the viewport with Back, Next and End; scroll the place back into
+ * the box and the bubble returns beside the ring.
+ */
+export const Docked: Story = {
+  render: function DockedStory() {
+    const [box, setBox] = useState<HTMLElement | null>(null);
+    const [strip, setStrip] = useState<HTMLElement | null>(null);
+    const [index, setIndex] = useState<number | null>(0);
+    const place = index === null ? null : stripPlaces[index];
+    const last = index === stripPlaces.length - 1;
+    const pointAt = (x: number, y: number) => () => {
+      if (box === null || strip === null) return null;
+      const view = box.getBoundingClientRect();
+      const r = strip.getBoundingClientRect();
+      const centreX = r.left + x * r.width;
+      const centreY = r.top + y * r.height;
+      if (centreX < view.left || centreX > view.right) return null;
+      return { left: centreX - 4, top: centreY - 4, right: centreX + 4, bottom: centreY + 4 };
+    };
+    return (
+      <div className="flex max-w-md flex-col gap-3">
+        <div
+          ref={setBox}
+          className="h-48 overflow-x-auto border border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-900"
+        >
+          <div ref={setStrip} className="relative h-full w-[300%]">
+            {stripPlaces.map((p) => (
+              <span
+                key={p.hint}
+                className="absolute size-2 -translate-x-1/2 -translate-y-1/2 bg-emerald-500"
+                style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}
+              />
+            ))}
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button type="button" variant="secondary" size="sm" onClick={() => setIndex(0)}>
+            Start the tour
+          </Button>
+          <Text variant="caption" tone="muted">
+            {index === null ? "Tour ended" : `Stop ${index + 1} of ${stripPlaces.length}`}
+          </Text>
+        </div>
+        <Spotlight
+          target={place === null ? null : pointAt(place.x, place.y)}
+          whenHidden="dock"
+          step={index === null ? null : `${index + 1}/${stripPlaces.length}`}
+          hint={place?.hint}
+          onBack={index === null || index === 0 ? undefined : () => setIndex(index - 1)}
+          onNext={last || index === null ? undefined : () => setIndex(index + 1)}
+          onDone={last ? () => setIndex(null) : undefined}
+          onEnd={last ? undefined : () => setIndex(null)}
+        />
+      </div>
+    );
+  },
+};

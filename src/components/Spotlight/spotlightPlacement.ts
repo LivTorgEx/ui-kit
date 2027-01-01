@@ -57,3 +57,14 @@ export function spotlightHintPosition(
   else y = roomBelow >= roomAbove ? below : above;
   return { x: Math.round(x), y: Math.round(Math.min(Math.max(y, minY), maxY)) };
 }
+
+/**
+ * Top-left corner of a `height` tall hint bubble docked at the bottom left (start) corner of
+ * `bounds`, while its target has no place; a bubble taller than `bounds` keeps its top inside
+ * them.
+ */
+export function spotlightDockPosition(height: number, bounds: SpotlightRect): SpotlightPoint {
+  const minY = bounds.top + EDGE_PX;
+  const y = Math.max(minY, bounds.bottom - EDGE_PX - height);
+  return { x: Math.round(bounds.left + EDGE_PX), y: Math.round(y) };
+}
