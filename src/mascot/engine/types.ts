@@ -228,4 +228,4 @@ export interface MascotBadge {
 }
 
 /** How the menu was opened on the mascot. */
-export type MascotMenuSource = "hover" | "context" | "long_press";
+export type MascotMenuSource = "context" | "long_press";

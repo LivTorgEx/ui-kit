@@ -66,12 +66,6 @@ export const REST_CHECK_SECONDS = 0.25;
 /** A body resting over a control wanders off this soon, seconds (once per still spell). */
 export const NUDGE_WANDER_SECONDS = 1.2;
 
-/**
- * Home mode, on `MascotStage`: a mouse or pen resting this long on the mascot opens its menu, ms
- * (the kit `Tooltip` delay, so a passing pointer opens nothing).
- */
-export const MASCOT_HOVER_MENU_MS = 300;
-
 /** Home mode: a press held this long without moving opens the menu instead of a click, ms. */
 export const MASCOT_LONG_PRESS_MS = 500;
 

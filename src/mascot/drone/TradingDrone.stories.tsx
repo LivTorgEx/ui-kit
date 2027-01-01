@@ -8,7 +8,7 @@ import { tradingDroneMascot } from "./tradingDroneMascot";
  * The trading drone: a 0.32 m dark-glass sphere (54 px on screen) flown by a real flight
  * controller (thrust, tilt, gravity, drag) in the core's SI world, ray-marched in WebGL2 on a
  * small canvas that follows it. `App`: the app's assistant at its home slot, drag anywhere, the
- * menu on hover, right-click or long press. `Playground`: free mode on the shared test page.
+ * menu on right-click or long press. `Playground`: free mode on the shared test page.
  */
 const meta: Meta<typeof TradingDroneAppDemo> = {
   title: "Mascot/TradingDrone",

@@ -17,7 +17,7 @@ const LABELS: MascotLabels = {
 export function TradingDroneAppDemo() {
   const [restSpot, setRestSpot] = useState<MascotSpot | null>(null);
   const [hidden, setHidden] = useState(false);
-  const [log, setLog] = useState("Hover, right-click or long-press the drone for the menu.");
+  const [log, setLog] = useState("Right-click or long-press the drone for the menu.");
   const onEvent = useCallback((event: MascotEvent) => {
     if (event.type === "command")
       setLog(`${event.command} → ${event.result.ok ? "ok" : event.result.reason}`);

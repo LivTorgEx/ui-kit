@@ -10,11 +10,7 @@ export { useMascotAnchor } from "./useMascotAnchor";
 export * from "./MascotColumn/index";
 export * from "./MascotSurface/index";
 export * from "./MascotStatus/index";
-export {
-  MASCOT_DRAG_SLOP_PX,
-  MASCOT_HOVER_MENU_MS,
-  MASCOT_LONG_PRESS_MS,
-} from "./engine/constants";
+export { MASCOT_DRAG_SLOP_PX, MASCOT_LONG_PRESS_MS } from "./engine/constants";
 export { MASCOT_STATES } from "./engine/types";
 export type {
   MascotApi,

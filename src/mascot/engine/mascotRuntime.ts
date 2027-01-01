@@ -74,7 +74,6 @@ export interface MascotStageHandlers {
   onActivate(): void;
   onMenu(point: MascotPoint, source: MascotMenuSource): void;
   onDragEnd(spot: MascotSpot): void;
-  onHoverEnd(): void;
 }
 
 /** The app's handlers on `MascotProvider`. */
@@ -832,10 +831,6 @@ export class MascotRuntime
 
   // ---------------------------------------------------------------- home-mode stage gestures
 
-  hoverAllowed(): boolean {
-    return this.isDrawn() && !this.homeDrag && !this.controller.hasCommand();
-  }
-
   dragStarted(x: number, y: number): void {
     if (!this.isDrawn()) return;
     this.controller.interrupt("commit");
@@ -907,10 +902,6 @@ export class MascotRuntime
   menu(point: MascotPoint, source: MascotMenuSource): void {
     this.wake();
     this.stageHandlers?.onMenu(point, source);
-  }
-
-  hoverEnded(): void {
-    this.stageHandlers?.onHoverEnd();
   }
 
   // ---------------------------------------------------------------- internals

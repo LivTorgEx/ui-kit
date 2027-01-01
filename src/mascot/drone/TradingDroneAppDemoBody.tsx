@@ -121,7 +121,6 @@ export function TradingDroneAppDemoBody({
           onActivate={() => setCard(!card)}
           onMenu={openMenu}
           onDragEnd={(spot) => onLog(`dropped at ${spot.x.toFixed(2)}, ${spot.y.toFixed(2)}`)}
-          onHoverEnd={() => setMenu(null)}
         />
       </AssistantLayer>
       <ContextMenu

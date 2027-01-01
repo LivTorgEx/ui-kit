@@ -13,8 +13,6 @@ import {
 } from "./mascotVariants";
 import { useMascotRuntime } from "./useMascotRuntime";
 
-const NO_OP = (): void => undefined;
-
 export interface MascotStageProps {
   /**
    * The mascot to draw (for example the drone from `MASCOT_LOADERS.drone`); null
@@ -23,7 +21,7 @@ export interface MascotStageProps {
   mascot: MascotDefinition | null;
   /** A click (a quick press without moving) on the drawn mascot. */
   onActivate: () => void;
-  /** Hover intent, a right-click or a long press on the drawn mascot asks for the menu. */
+  /** A right-click or a long press on the drawn mascot asks for the menu. */
   onMenu: (point: ContextMenuPoint, source: MascotMenuSource) => void;
   /**
    * The drag gesture ended with a drop at `spot`, for UI reactions (for example closing the
@@ -31,8 +29,6 @@ export interface MascotStageProps {
    * and persist the rest spot; do not persist it here too.
    */
   onDragEnd: (spot: MascotSpot) => void;
-  /** The pointer left the mascot and the menu after a hover opened the menu. */
-  onHoverEnd?: () => void;
 }
 
 /**
@@ -41,13 +37,7 @@ export interface MascotStageProps {
  * `AssistantLayer` (home mode); mounting it starts the runtime (loop, layout tracking, the
  * character), unmounting releases everything.
  */
-export function MascotStage({
-  mascot,
-  onActivate,
-  onMenu,
-  onDragEnd,
-  onHoverEnd,
-}: MascotStageProps) {
+export function MascotStage({ mascot, onActivate, onMenu, onDragEnd }: MascotStageProps) {
   const runtime = useMascotRuntime();
   const layerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -73,9 +63,9 @@ export function MascotStage({
   );
 
   useEffect(() => {
-    runtime.setStageHandlers({ onActivate, onMenu, onDragEnd, onHoverEnd: onHoverEnd ?? NO_OP });
+    runtime.setStageHandlers({ onActivate, onMenu, onDragEnd });
     return () => runtime.setStageHandlers(null);
-  }, [runtime, onActivate, onMenu, onDragEnd, onHoverEnd]);
+  }, [runtime, onActivate, onMenu, onDragEnd]);
 
   useEffect(() => {
     runtime.setDefinition(mascot);
